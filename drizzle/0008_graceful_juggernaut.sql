@@ -1,0 +1,1 @@
+ALTER TABLE `omayowa_finals` ADD `invite` text;

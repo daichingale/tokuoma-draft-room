@@ -1,0 +1,455 @@
+[
+  {
+    "image": "/fighters/mario.webp",
+    "number": "01",
+    "crop": null
+  },
+  {
+    "image": "/fighters/donkey_kong.webp",
+    "number": "02",
+    "crop": null
+  },
+  {
+    "image": "/fighters/link.webp",
+    "number": "03",
+    "crop": null
+  },
+  {
+    "image": "/fighters/samus.webp",
+    "number": "04",
+    "crop": null
+  },
+  {
+    "image": "/fighters/dark_samus.webp",
+    "number": "04'",
+    "crop": null
+  },
+  {
+    "image": "/fighters/yoshi.webp",
+    "number": "05",
+    "crop": null
+  },
+  {
+    "image": "/fighters/kirby.webp",
+    "number": "06",
+    "crop": null
+  },
+  {
+    "image": "/fighters/fox.webp",
+    "number": "07",
+    "crop": null
+  },
+  {
+    "image": "/fighters/pikachu.webp",
+    "number": "08",
+    "crop": null
+  },
+  {
+    "image": "/fighters/luigi.webp",
+    "number": "09",
+    "crop": null
+  },
+  {
+    "image": "/fighters/ness.webp",
+    "number": "10",
+    "crop": null
+  },
+  {
+    "image": "/fighters/captain_falcon.webp",
+    "number": "11",
+    "crop": null
+  },
+  {
+    "image": "/fighters/purin.webp",
+    "number": "12",
+    "crop": null
+  },
+  {
+    "image": "/fighters/peach.webp",
+    "number": "13",
+    "crop": null
+  },
+  {
+    "image": "/fighters/daisy.webp",
+    "number": "13'",
+    "crop": null
+  },
+  {
+    "image": "/fighters/koopa.webp",
+    "number": "14",
+    "crop": null
+  },
+  {
+    "image": "/fighters/ice_climber.webp",
+    "number": "15",
+    "crop": null
+  },
+  {
+    "image": "/fighters/sheik.webp",
+    "number": "16",
+    "crop": null
+  },
+  {
+    "image": "/fighters/zelda.webp",
+    "number": "17",
+    "crop": null
+  },
+  {
+    "image": "/fighters/dr_mario.webp",
+    "number": "18",
+    "crop": null
+  },
+  {
+    "image": "/fighters/pichu.webp",
+    "number": "19",
+    "crop": null
+  },
+  {
+    "image": "/fighters/falco.webp",
+    "number": "20",
+    "crop": null
+  },
+  {
+    "image": "/fighters/marth.webp",
+    "number": "21",
+    "crop": null
+  },
+  {
+    "image": "/fighters/lucina.webp",
+    "number": "21'",
+    "crop": null
+  },
+  {
+    "image": "/fighters/young_link.webp",
+    "number": "22",
+    "crop": null
+  },
+  {
+    "image": "/fighters/ganondorf.webp",
+    "number": "23",
+    "crop": null
+  },
+  {
+    "image": "/fighters/mewtwo.webp",
+    "number": "24",
+    "crop": null
+  },
+  {
+    "image": "/fighters/roy.webp",
+    "number": "25",
+    "crop": null
+  },
+  {
+    "image": "/fighters/chrom.webp",
+    "number": "25'",
+    "crop": null
+  },
+  {
+    "image": "/fighters/mr_game_and_watch.webp",
+    "number": "26",
+    "crop": null
+  },
+  {
+    "image": "/fighters/meta_knight.webp",
+    "number": "27",
+    "crop": null
+  },
+  {
+    "image": "/fighters/pit.webp",
+    "number": "28",
+    "crop": null
+  },
+  {
+    "image": "/fighters/black_pit.webp",
+    "number": "28'",
+    "crop": null
+  },
+  {
+    "image": "/fighters/zero_suit_samus.webp",
+    "number": "29",
+    "crop": null
+  },
+  {
+    "image": "/fighters/wario.webp",
+    "number": "30",
+    "crop": null
+  },
+  {
+    "image": "/fighters/snake.webp",
+    "number": "31",
+    "crop": null
+  },
+  {
+    "image": "/fighters/ike.webp",
+    "number": "32",
+    "crop": null
+  },
+  {
+    "image": "/fighters/pokemon_trainer.webp",
+    "number": "33-35",
+    "crop": null
+  },
+  {
+    "image": "/fighters/diddy_kong.webp",
+    "number": "36",
+    "crop": null
+  },
+  {
+    "image": "/fighters/lucas.webp",
+    "number": "37",
+    "crop": null
+  },
+  {
+    "image": "/fighters/sonic.webp",
+    "number": "38",
+    "crop": null
+  },
+  {
+    "image": "/fighters/dedede.webp",
+    "number": "39",
+    "crop": null
+  },
+  {
+    "image": "/fighters/pikmin_and_olimar.webp",
+    "number": "40",
+    "crop": null
+  },
+  {
+    "image": "/fighters/lucario.webp",
+    "number": "41",
+    "crop": null
+  },
+  {
+    "image": "/fighters/robot.webp",
+    "number": "42",
+    "crop": null
+  },
+  {
+    "image": "/fighters/toon_link.webp",
+    "number": "43",
+    "crop": null
+  },
+  {
+    "image": "/fighters/wolf.webp",
+    "number": "44",
+    "crop": null
+  },
+  {
+    "image": "/fighters/murabito.webp",
+    "number": "45",
+    "crop": null
+  },
+  {
+    "image": "/fighters/rockman.webp",
+    "number": "46",
+    "crop": null
+  },
+  {
+    "image": "/fighters/wii_fit_trainer.webp",
+    "number": "47",
+    "crop": null
+  },
+  {
+    "image": "/fighters/rosetta_and_chiko.webp",
+    "number": "48",
+    "crop": null
+  },
+  {
+    "image": "/fighters/little_mac.webp",
+    "number": "49",
+    "crop": null
+  },
+  {
+    "image": "/fighters/gekkouga.webp",
+    "number": "50",
+    "crop": null
+  },
+  {
+    "image": "/fighters/mii_brawler.webp",
+    "number": "51",
+    "crop": [
+      143,
+      0,
+      137,
+      380,
+      377
+    ]
+  },
+  {
+    "image": "/fighters/mii_swordfighter.webp",
+    "number": "52",
+    "crop": [
+      92,
+      8,
+      153,
+      370,
+      380
+    ]
+  },
+  {
+    "image": "/fighters/mii_gunner.webp",
+    "number": "53",
+    "crop": [
+      150,
+      0,
+      142,
+      378,
+      380
+    ]
+  },
+  {
+    "image": "/fighters/palutena.webp",
+    "number": "54",
+    "crop": null
+  },
+  {
+    "image": "/fighters/pac_man.webp",
+    "number": "55",
+    "crop": null
+  },
+  {
+    "image": "/fighters/reflet.webp",
+    "number": "56",
+    "crop": null
+  },
+  {
+    "image": "/fighters/shulk.webp",
+    "number": "57",
+    "crop": null
+  },
+  {
+    "image": "/fighters/koopa_jr.webp",
+    "number": "58",
+    "crop": null
+  },
+  {
+    "image": "/fighters/duck_hunt.webp",
+    "number": "59",
+    "crop": null
+  },
+  {
+    "image": "/fighters/ryu.webp",
+    "number": "60",
+    "crop": null
+  },
+  {
+    "image": "/fighters/ken.webp",
+    "number": "60'",
+    "crop": null
+  },
+  {
+    "image": "/fighters/cloud.webp",
+    "number": "61",
+    "crop": null
+  },
+  {
+    "image": "/fighters/kamui.webp",
+    "number": "62",
+    "crop": null
+  },
+  {
+    "image": "/fighters/bayonetta.webp",
+    "number": "63",
+    "crop": null
+  },
+  {
+    "image": "/fighters/inkling.webp",
+    "number": "64",
+    "crop": null
+  },
+  {
+    "image": "/fighters/ridley.webp",
+    "number": "65",
+    "crop": null
+  },
+  {
+    "image": "/fighters/simon.webp",
+    "number": "66",
+    "crop": null
+  },
+  {
+    "image": "/fighters/richter.webp",
+    "number": "66'",
+    "crop": null
+  },
+  {
+    "image": "/fighters/king_k_rool.webp",
+    "number": "67",
+    "crop": null
+  },
+  {
+    "image": "/fighters/shizue.webp",
+    "number": "68",
+    "crop": null
+  },
+  {
+    "image": "/fighters/gaogaen.webp",
+    "number": "69",
+    "crop": null
+  },
+  {
+    "image": "/fighters/packun_flower.webp",
+    "number": "70",
+    "crop": null
+  },
+  {
+    "image": "/fighters/joker.webp",
+    "number": "71",
+    "crop": null
+  },
+  {
+    "image": "/fighters/dq_hero.webp",
+    "number": "72",
+    "crop": null
+  },
+  {
+    "image": "/fighters/banjo_and_kazooie.webp",
+    "number": "73",
+    "crop": null
+  },
+  {
+    "image": "/fighters/terry.webp",
+    "number": "74",
+    "crop": null
+  },
+  {
+    "image": "/fighters/byleth.webp",
+    "number": "75",
+    "crop": null
+  },
+  {
+    "image": "/fighters/minmin.webp",
+    "number": "76",
+    "crop": null
+  },
+  {
+    "image": "/fighters/steve.webp",
+    "number": "77",
+    "crop": null
+  },
+  {
+    "image": "/fighters/sephiroth.webp",
+    "number": "78",
+    "crop": null
+  },
+  {
+    "image": "/fighters/homura.webp",
+    "number": "79-80",
+    "crop": null
+  },
+  {
+    "image": "/fighters/kazuya.webp",
+    "number": "81",
+    "crop": null
+  },
+  {
+    "image": "/fighters/sora.webp",
+    "number": "82",
+    "crop": null
+  },
+  {
+    "image": "/fighters/random.svg",
+    "number": "?",
+    "crop": null
+  }
+]

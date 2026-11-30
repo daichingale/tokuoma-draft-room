@@ -1,0 +1,1 @@
+ALTER TABLE `omayowa_matches` ADD `next_opponent` text;

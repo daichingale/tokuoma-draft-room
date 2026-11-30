@@ -1,0 +1,1 @@
+ALTER TABLE `omayowa_matches` ADD `event_flags` integer DEFAULT 0 NOT NULL;

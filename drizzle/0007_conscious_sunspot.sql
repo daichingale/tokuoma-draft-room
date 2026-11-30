@@ -1,0 +1,1 @@
+ALTER TABLE `omayowa_matches` ADD `held_after` integer;

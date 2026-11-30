@@ -1,0 +1,1 @@
+ALTER TABLE `omayowa_boards` ADD `lobby` text DEFAULT '{}' NOT NULL;

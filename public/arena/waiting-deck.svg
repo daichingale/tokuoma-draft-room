@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="170" viewBox="0 0 280 170" fill="none">
+  <defs>
+    <linearGradient id="deck" x1="34" y1="59" x2="219" y2="143" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#376c91"/><stop offset="1" stop-color="#183d63"/>
+    </linearGradient>
+    <linearGradient id="pad" x1="88" y1="54" x2="151" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f6d58b"/><stop offset="1" stop-color="#dc8b41"/>
+    </linearGradient>
+  </defs>
+  <path d="m19 114 114-69 130 55-115 68z" fill="#061222" opacity=".54"/>
+  <path d="m22 102 126 54 110-65v13l-110 63-126-53z" fill="#0e263c"/>
+  <path d="m22 102 109-67 127 56-110 65z" fill="url(#deck)" stroke="#6ea3bd"/>
+  <path d="m55 83 126 53M90 61l128 55m-162 1 109-66m-67 84 107-66" stroke="#88aebd" stroke-opacity=".4"/>
+  <path d="m45 101 30-18 39 16-31 19z" fill="#1b324a" stroke="#d99f64" stroke-width="2"/>
+  <path d="m93 78 30-18 39 16-31 19z" fill="#1b324a" stroke="#d99f64" stroke-width="2"/>
+  <path d="m141 55 30-18 39 16-31 19z" fill="#23394c" stroke="#f3c278" stroke-width="2"/>
+  <path d="m68 101 11-7 13 5-11 7zm48-23 11-7 13 5-11 7zm48-23 11-7 13 5-11 7z" fill="url(#pad)"/>
+  <path d="m112 123 37 16 82-47" stroke="#fed088" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+  <path d="m211 96 20-4-8 12" stroke="#fed088" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m23 101 125 55 109-65" stroke="#92d6ff" stroke-width="2" stroke-opacity=".75"/>
+  <path d="M24 86v15m124 40v15m108-80v15" stroke="#99cde7" stroke-width="3"/>
+</svg>

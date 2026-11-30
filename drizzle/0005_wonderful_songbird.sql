@@ -1,0 +1,1 @@
+ALTER TABLE `omayowa_entries` ADD `main_fighter` integer;
