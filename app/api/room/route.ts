@@ -1,7 +1,7 @@
 import {changeTeamGame,newTeamGame,type TeamGame} from '../../team-game';
 import {digest} from '../../community/identity';
 import type {OnlineWolfResult} from '../../mini-game-results';
-import {isRoomGameKind,leaveGomoku,roomGameAction,roomGameView,type RoomGames} from '../../room-games';
+import {isRoomGameKind,leaveRoomGames,roomGameAction,roomGameView,type RoomGames} from '../../room-games';
 import {wolfAction,wolfDeparture,wolfView,type WolfGame} from '../../room-wolf';
 import {recordComment,type CommentActivity} from './comment-activity';
 import {findPlayerRooms} from './player-rooms';
@@ -273,6 +273,7 @@ export async function POST(req: Request) {
       ).bind(token,body.code,token,Date.now()).first();
       return claimed?json({ok:true}):json({error:'コードの期限切れ、使用済み、または発行元と同じブラウザです。'},409);
     }
+    const requestedAt=Date.now();
     const name = String(body.name || 'プレイヤー').trim().slice(0, 20) || 'プレイヤー';
     if (body.action === 'create') {
       const excludedDlc = body.excludedDlc === undefined ? [] : readExcludedDlc(body.excludedDlc);
@@ -293,9 +294,9 @@ export async function POST(req: Request) {
         const member = members.findIndex(item => item.token === token && !item.left);
         if (member < 0) return json({error:'対戦部屋に参加してから遊べます。'},403);
         if (!isRoomGameKind(body.game)) return json({error:'ゲームを確認してください。'},400);
-        const change = roomGameAction(room.games,body.game,member,body);
+        const change = roomGameAction(room.games,body.game,member,body,requestedAt);
         if ('error' in change) return json({error:change.error},409);
-        room.games = {...room.games,[body.game]:change.game};
+        room.games = change.games;
         const result = await env.DB!.prepare('UPDATE rooms SET data=?,version=version+1 WHERE id=? AND version=?')
           .bind(JSON.stringify(room),body.id,row.version).run();
         if (result.meta.changes) return json(roomGameView(room.games,body.game,member,members.map(item=>item.name)));
@@ -338,7 +339,7 @@ export async function POST(req: Request) {
           } else if (me >= 0) vacateSeat(room, members, queue, me);
           if(room.nextSeats)delete room.nextSeats[member];
           wolfDeparture(room.wolf,member,members[member].name);
-          if (room.games?.gomoku) room.games.gomoku = leaveGomoku(room.games.gomoku,member);
+          if (room.games) room.games = leaveRoomGames(room.games,member);
           members[member].left = true;
           const host=hostIndex(room);
           if(host>=0)room.host=host;

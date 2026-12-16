@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ネス窓語録クロスワード</title>
+  <style>
+:root { color-scheme: dark; background: #131722; color: #f2f5f9; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+main { max-width: 42rem; margin: auto; padding: clamp(.75rem, 4vw, 1.5rem); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-block-end: 12px; }
+h1 { font-size: clamp(1.2rem, 5vw, 1.8rem); margin: 0; }
+button, input { font: inherit; }
+.primary,.secondary { border: 1px solid #607491; border-radius: 7px; padding: 6px 10px; color: #eef4fb; background: #233149; cursor: pointer; }
+.primary { color: #1b240e; border-color: #daff73; background: #daff73; font-weight: 700; }
+button:disabled { cursor: default; opacity: .55; }
+input { color: #f2f5f9; background: #1b273a; border: 1px solid #607491; border-radius: 7px; padding: 6px 10px; }
+:focus-visible { outline: 2px solid #daff73; outline-offset: 3px; }
+.ness-crossword > p { margin: 0 0 8px; color: #d5e0ef; font-size: .875rem; }
+.ness-crossword-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 1px; background: #101727; border: 1px solid #5b6c85; }
+.ness-crossword-grid > * { position: relative; min-width: 0; aspect-ratio: 1; }
+.ness-crossword-grid > button { border: 0; padding: 0; border-radius: 0; background: #ebf0f7; color: #111c2b; font-size: clamp(.72rem, 3.1vw, 1rem); font-weight: 750; }
+.ness-crossword-grid button[data-active] { background: #daff73; }
+.ness-crossword-grid button[data-error] { background: #ffd1d7; }
+.ness-crossword-grid button:hover { transform: none; }
+.ness-crossword-grid button:focus-visible { outline: 2px solid #273c92; outline-offset: -2px; }
+.ness-crossword-grid small { position: absolute; inset: 1px auto auto 2px; font-size: .55em; line-height: 1; }
+.ness-crossword-form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; margin-block: 10px; }
+.ness-crossword-form label { grid-column: 1/-1; font-size: .875rem; }
+.ness-crossword-form input { min-width: 0; min-height: 44px; font-size: 1rem; }
+.ness-crossword-form .primary,.ness-crossword-check button { min-height: 44px; }
+.ness-crossword-check { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ness-crossword .ness-crossword-result { margin-block: 9px; color: #daff73; }
+.ness-crossword-clues { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 10px; margin-top: 10px; }
+.ness-crossword-clues h3 { margin: 0 0 5px; font-size: 1rem; }
+.ness-crossword-clues ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.ness-crossword-clues button { width: 100%; text-align: start; min-height: 44px; color: #e7effa; background: #23324a; font-size: .85rem; }
+.ness-crossword-clues button[aria-pressed=true] { border-color: #daff73; }
+.ness-crossword-clues button > span { white-space: nowrap; }
+.secondary.mini-game-close {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-color: #607491;
+  color: #f2f6fb;
+  background: #233149;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ネス窓語録クロスワード</h1>
+      <button type="button" class="secondary mini-game-close" id="close" aria-label="クロスワードを閉じる">×</button>
+    </header>
+    <section class="ness-crossword" aria-label="クロスワード">
+      <p>語録を思い出して、ひらがなかカタカナで入力します。小さいカナも1マスです。</p>
+      <p id="status" class="ness-crossword-result" role="status">問題を読み込んでいます…</p>
+      <div id="grid" class="ness-crossword-grid" role="group" aria-label="クロスワード盤面"></div>
+      <form id="answer-form" class="ness-crossword-form" hidden>
+        <label id="current-clue" for="answer"></label>
+        <input id="answer" autocomplete="off">
+        <button type="submit" class="primary">記入</button>
+      </form>
+      <div id="check-panel" class="ness-crossword-check" hidden>
+        <button type="button" class="secondary" id="check" disabled>答え合わせ</button>
+      </div>
+      <div id="clues" class="ness-crossword-clues"></div>
+      <details id="quotes" hidden>
+        <summary>元の語録を見る</summary>
+        <ul></ul>
+      </details>
+    </section>
+  </main>
+  <script type="module">
+    const byId = id => document.getElementById(id);
+    const status = byId('status');
+    byId('close').onclick = () => {
+      setTimeout(() => location.assign('../'), 100);
+      window.close();
+    };
+    try {
+      const response = await fetch('./puzzle.json');
+      if (!response.ok) throw new Error('Puzzle unavailable');
+      start(await response.json());
+    } catch {
+      status.textContent = '問題を読み込めませんでした。';
+    }
+
+    function start({width, height, entries}) {
+      const starts = [...new Set(entries.map(word => word.row * width + word.col))].sort((a, b) => a - b);
+      const words = entries.map(word => {
+        const first = word.row * width + word.col;
+        const step = word.direction === 'across' ? 1 : width;
+        return {...word, first, number: starts.indexOf(first) + 1,
+          cells: Array.from(word.answer, (_, index) => first + index * step)};
+      }).sort((a, b) => a.number - b.number);
+      const grid = byId('grid');
+      const form = byId('answer-form');
+      const answer = byId('answer');
+      const check = byId('check');
+      const checkPanel = byId('check-panel');
+      const clues = byId('clues');
+      const filled = new Map();
+      const solution = new Map(words.flatMap(word => word.cells.map((cell, i) => [cell, word.answer[i]])));
+      let selected = words[0];
+      let checking = false;
+      let completed = false;
+      let composing = false;
+      const tiles = [];
+      const clueButtons = new Map();
+
+      for (let cell = 0; cell < width * height; cell++) {
+        const connected = words.filter(word => word.cells.includes(cell));
+        if (!connected.length) {
+          const block = document.createElement('span');
+          block.setAttribute('aria-hidden', 'true');
+          grid.append(block);
+          continue;
+        }
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        const number = connected.find(word => word.first === cell)?.number;
+        if (number) {
+          const marker = document.createElement('small');
+          marker.textContent = number;
+          marker.setAttribute('aria-hidden', 'true');
+          tile.append(marker);
+        }
+        const letter = document.createTextNode('');
+        tile.append(letter);
+        tile.onclick = () => choose(connected.length > 1 && connected.includes(selected)
+          ? connected.find(word => word !== selected) : connected[0]);
+        grid.append(tile);
+        tiles.push({cell, tile, letter});
+      }
+
+      for (const [direction, title] of [['across', '横のカギ'], ['down', '縦のカギ']]) {
+        const section = document.createElement('section');
+        const heading = document.createElement('h3');
+        const list = document.createElement('ul');
+        heading.textContent = title;
+        for (const word of words.filter(item => item.direction === direction)) {
+          const row = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'secondary';
+          button.textContent = word.number + ' ' + word.clue + '（' + word.cells.length + '）';
+          button.onclick = () => choose(word);
+          clueButtons.set(word, button);
+          row.append(button);
+          list.append(row);
+        }
+        section.append(heading, list);
+        clues.append(section);
+      }
+
+      function choose(word) {
+        if (completed) return;
+        selected = word;
+        answer.value = word.cells.every(cell => filled.has(cell))
+          ? word.cells.map(cell => filled.get(cell)).join('') : '';
+        status.textContent = '';
+        render();
+        answer.focus();
+      }
+
+      function render() {
+        for (const {cell, tile, letter} of tiles) {
+          const active = selected.cells.includes(cell);
+          letter.nodeValue = filled.get(cell) ?? '';
+          tile.tabIndex = cell === selected.first ? 0 : -1;
+          tile.setAttribute('aria-pressed', String(active));
+          tile.setAttribute('aria-label', (Math.floor(cell / width) + 1) + '行' + (cell % width + 1) + '列、' + (letter.nodeValue || '空き'));
+          tile.toggleAttribute('data-active', active);
+          tile.toggleAttribute('data-error', checking && filled.has(cell) && filled.get(cell) !== solution.get(cell));
+        }
+        for (const [word, button] of clueButtons) button.setAttribute('aria-pressed', String(word === selected));
+        byId('current-clue').textContent = selected.number + (selected.direction === 'across' ? ' 横 · ' : ' 縦 · ') + selected.clue;
+        answer.placeholder = selected.cells.length + 'マス';
+        check.disabled = !filled.size;
+      }
+
+      const correctWords = () => words.filter(word => word.cells.every((cell, index) => filled.get(cell) === word.answer[index])).length;
+      answer.addEventListener('compositionstart', () => { composing = true; });
+      answer.addEventListener('compositionend', () => { composing = false; });
+      form.onsubmit = event => {
+        event.preventDefault();
+        if (composing) return;
+        const letters = Array.from(answer.value.normalize('NFKC').replace(/[\s・]/g, '').replace(/[ぁ-ゖ]/g, char =>
+          String.fromCharCode(char.charCodeAt(0) + 0x60)));
+        if (letters.length !== selected.cells.length || !letters.every(letter => /^[ァ-ヶー]$/.test(letter))) {
+          status.textContent = selected.cells.length + 'マス分の文字を入力してください。';
+          return;
+        }
+        selected.cells.forEach((cell, index) => filled.set(cell, letters[index]));
+        checking = false;
+        completed = correctWords() === words.length;
+        status.textContent = completed ? '全' + words.length + '問正解！' : '';
+        if (completed) {
+          form.hidden = true;
+          checkPanel.hidden = true;
+          clues.hidden = true;
+          const quotes = byId('quotes');
+          const list = quotes.querySelector('ul');
+          for (const word of words) {
+            const item = document.createElement('li');
+            item.textContent = word.quote;
+            list.append(item);
+          }
+          quotes.hidden = false;
+        }
+        render();
+      };
+      check.onclick = () => {
+        checking = true;
+        status.textContent = words.length + '問中 ' + correctWords() + '問正解';
+        render();
+      };
+      status.textContent = '';
+      form.hidden = false;
+      checkPanel.hidden = false;
+      render();
+    }
+  </script>
+</body>
+</html>

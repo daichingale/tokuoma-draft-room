@@ -1,24 +1,18 @@
 import {boardArea,winningLine,type Stone} from './gomoku';
-import {neighbors,placeMines,revealCells,sudokuConflicts,puzzleLevels} from './mini-game-rules';
-import {generateSudoku} from './sudoku-generator';
+import {leaveReversi,reversiAction,type ReversiGame} from './reversi';
+import {leavePuzzleRace,puzzleRaceAction,puzzleRaceView,type PuzzleRace} from './room-puzzle-race';
 
-export const roomGameNames={gomoku:'五目並べ',mines:'マインスイーパー',sudoku:'数独'} as const;
+export const roomGameNames={gomoku:'五目並べ',mines:'マインスイーパー',sudoku:'数独',reversi:'リバーシ'} as const;
 export type RoomGameKind=keyof typeof roomGameNames;
-type PuzzleLevel=typeof puzzleLevels[number]['id'];
 type GomokuGame={
-  kind:'gomoku';id:string;seats:number[];board:number[];turn:Stone;
+  kind:'gomoku';id:string;seats:number[];board:number[];turn:Stone;moves?:number[];positionVersion?:number;
+  undo?:{id:string;requestedBy:number};undoResult?:'approved'|'declined'|'canceled';
   phase:'waiting'|'playing'|'win'|'draw';winner?:number;line?:number[];forfeit?:boolean;
 };
-type MinesGame={
-  kind:'mines';id:string;level:PuzzleLevel;mines:number[]|null;opened:number[];flags:number[];
-  phase:'playing'|'win'|'lost';hit?:number;
-};
-type SudokuGame={
-  kind:'sudoku';id:string;level:PuzzleLevel;clues:number[];board:number[];phase:'playing'|'win';
-};
-type RoomGame=GomokuGame|MinesGame|SudokuGame;
-export type RoomGames={gomoku?:GomokuGame;mines?:MinesGame;sudoku?:SudokuGame};
-type GameResult={game:RoomGame|undefined}|{error:string};
+export type GomokuComment={id:string;member:number;text:string;createdAt:number};
+export const gomokuCommentLimit=160;
+export type RoomGames={gomoku?:GomokuGame;reversi?:ReversiGame;gomokuComments?:GomokuComment[];races?:Partial<Record<'mines'|'sudoku',PuzzleRace>>};
+type GomokuChange={game:GomokuGame|undefined}|{error:string};
 
 export function isRoomGameKind(value:unknown):value is RoomGameKind{
   return typeof value==='string'&&Object.hasOwn(roomGameNames,value);
@@ -31,12 +25,13 @@ function cellNumber(value:unknown,size:number):value is number{
 export function leaveGomoku(game:GomokuGame|undefined,member:number):GomokuGame|undefined{
   if(!game?.seats.includes(member))return game;
   if(game.phase==='waiting')return undefined;
-  if(game.phase!=='playing')return game;
-  return {...game,phase:'win',winner:game.seats.find(seat=>seat!==member),forfeit:true};
+  if(game.phase!=='playing')return game.undo?{...game,undo:undefined}:game;
+  return {...game,phase:'win',winner:game.seats.find(seat=>seat!==member),forfeit:true,undo:undefined};
 }
 
-function gomokuAction(game:GomokuGame|undefined,member:number,body:Record<string,unknown>):GameResult{
+function gomokuAction(game:GomokuGame|undefined,member:number,body:Record<string,unknown>):GomokuChange{
   if(body.move==='join'){
+    if(game?.undo)return {error:'待ったの確認が終わってから参加してください。'};
     if(!game||game.phase==='win'||game.phase==='draw'){
       return {game:{kind:'gomoku',id:crypto.randomUUID(),seats:[member],board:Array<number>(boardArea).fill(0),turn:1,phase:'waiting'}};
     }
@@ -46,83 +41,100 @@ function gomokuAction(game:GomokuGame|undefined,member:number,body:Record<string
   }
   if(!game||!game.seats.includes(member))return {error:'対局席に入ってください。'};
   if(body.move==='leave')return {game:leaveGomoku(game,member)};
+  const positionVersion=game.positionVersion??0;
+  if(body.move==='undoRequest'){
+    const last=game.moves?.at(-1);
+    if(game.undo||game.seats.length!==2||game.forfeit||last===undefined||
+      game.board[last]!==game.seats.indexOf(member)+1||body.positionVersion!==positionVersion){
+      return {error:'自分が直前に置いた石を確認してください。'};
+    }
+    return {game:{...game,undo:{id:crypto.randomUUID(),requestedBy:member},undoResult:undefined}};
+  }
+  if(body.move==='undoRespond'){
+    const undo=game.undo;
+    if(!undo||body.requestId!==undo.id)return {error:'待ったの申請が変わりました。'};
+    if(body.answer==='cancel'&&member===undo.requestedBy||
+      body.answer==='decline'&&member!==undo.requestedBy){
+      return {game:{...game,undo:undefined,undoResult:body.answer==='cancel'?'canceled':'declined'}};
+    }
+    if(body.answer!=='approve'||member===undo.requestedBy)return {error:'相手の承諾が必要です。'};
+    const board=game.board.slice();
+    const moves=game.moves!.slice();
+    const last=moves.pop()!;
+    board[last]=0;
+    return {game:{...game,board,moves,positionVersion:positionVersion+1,undo:undefined,undoResult:'approved',
+      turn:game.seats.indexOf(undo.requestedBy)===0?1:2,phase:'playing',winner:undefined,line:undefined}};
+  }
   const {cell}=body;
+  if(game.undo)return {error:'待ったの確認が終わってから石を置いてください。'};
   if(body.move!=='stone'||game.phase!=='playing'||game.seats[game.turn-1]!==member||
-      body.turn!==game.board.filter(Boolean).length||!cellNumber(cell,boardArea)||game.board[cell]){
+      body.turn!==game.board.filter(Boolean).length||
+      body.positionVersion!==undefined&&body.positionVersion!==positionVersion||
+      !cellNumber(cell,boardArea)||game.board[cell]){
     return {error:'手番と空いているマスを確認してください。'};
   }
   const board=game.board.slice();
   board[cell]=game.turn;
   const line=winningLine(board,cell,game.turn);
-  if(line.length)return {game:{...game,board,line,phase:'win',winner:member}};
-  if(board.every(Boolean))return {game:{...game,board,phase:'draw'}};
-  return {game:{...game,board,turn:game.turn===1?2:1}};
+  const updated={...game,board,moves:[...(game.moves??[]),cell],positionVersion:positionVersion+1,undoResult:undefined};
+  if(line.length)return {game:{...updated,line,phase:'win',winner:member}};
+  if(board.every(Boolean))return {game:{...updated,phase:'draw'}};
+  return {game:{...updated,turn:game.turn===1?2:1}};
 }
 
-function minesAction(game:MinesGame,body:Record<string,unknown>):GameResult{
-  const {size,mines:count}=puzzleLevels.find(level=>level.id===game.level)!;
-  const {cell}=body;
-  if(!cellNumber(cell,size**2)||game.opened.includes(cell))return {error:'閉じているマスを選んでください。'};
-  if(body.move==='flag'&&typeof body.flagged==='boolean'){
-    const flags=new Set(game.flags);
-    if(!body.flagged)flags.delete(cell);
-    else if(!flags.has(cell)&&flags.size>=count)return {error:'これ以上旗を立てられません。'};
-    else flags.add(cell);
-    return {game:{...game,flags:[...flags]}};
+function gomokuChat(comments:GomokuComment[],member:number,body:Record<string,unknown>):{gomokuComments:GomokuComment[]}|{error:string}{
+  const {entryId,text}=body;
+  if(typeof entryId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(entryId)||
+    typeof text!=='string'||!text.trim()||text.length>gomokuCommentLimit){
+    return {error:'コメントは1〜'+gomokuCommentLimit+'文字で入力してください。'};
   }
-  if(body.move!=='reveal'||game.flags.includes(cell))return {error:'旗を外してからマスを開いてください。'};
-  const mines=game.mines?new Set(game.mines):placeMines(cell,size,count);
-  if(mines.has(cell))return {game:{...game,phase:'lost',hit:cell}};
-  const opened=[...revealCells(cell,mines,new Set(game.opened),new Set(game.flags),size)];
-  return {game:{...game,mines:[...mines],opened,phase:opened.length===size**2-count?'win':'playing'}};
-}
-
-function sudokuAction(game:SudokuGame,body:Record<string,unknown>):GameResult{
-  const {cell,value,previous}=body;
-  if(body.move!=='digit'||!cellNumber(cell,81)||!cellNumber(value,10)||game.clues[cell]){
-    return {error:'変更できるマスと数字を選んでください。'};
+  if(comments.some(comment=>comment.member===member&&comment.id===entryId))return {gomokuComments:comments};
+  const now=Date.now();
+  if(comments.some(comment=>comment.member===member&&now-comment.createdAt<850)){
+    return {error:'少し待ってから送信してください。'};
   }
-  if(game.board[cell]===value)return {game};
-  if(game.board[cell]!==previous)return {error:'同じマスを誰かが更新しました。最新の数字を確認してください。'};
-  const board=game.board.slice();
-  board[cell]=value;
-  return {game:{...game,board,phase:board.every(Boolean)&&!sudokuConflicts(board).size?'win':'playing'}};
+  return {gomokuComments:[...comments,{id:entryId,member,text:text.trim(),createdAt:now}].slice(-60)};
 }
 
 export function roomGameAction(
-  games:RoomGames|undefined,kind:RoomGameKind,member:number,body:Record<string,unknown>,
-):GameResult{
-  const game=games?.[kind];
-  if(body.gameId!==(game?.id??null))return {error:'新しい盤面に変わりました。最新の盤面を確認してください。'};
-  if(kind==='gomoku')return gomokuAction(games?.gomoku,member,body);
-  if(body.move==='start'){
-    if(game?.phase==='playing')return {error:'この部屋ではすでにプレイ中です。'};
-    const level=puzzleLevels.find(item=>item.id===body.level);
-    if(!level)return {error:'難易度を選んでください。'};
-    const id=crypto.randomUUID();
-    if(kind==='mines')return {game:{kind,id,level:level.id,mines:null,opened:[],flags:[],phase:'playing'}};
-    const clues=generateSudoku(level.clues);
-    return {game:{kind,id,level:level.id,clues,board:clues.slice(),phase:'playing'}};
+  games:RoomGames|undefined,kind:RoomGameKind,member:number,body:Record<string,unknown>,now=Date.now(),
+):{games:RoomGames}|{error:string}{
+  if(kind==='gomoku'){
+    if(body.move==='comment'){
+      const change=gomokuChat(games?.gomokuComments??[],member,body);
+      return 'error' in change?change:{games:{...games,gomokuComments:change.gomokuComments}};
+    }
+    const game=games?.gomoku;
+    if(body.gameId!==(game?.id??null))return {error:'新しい盤面に変わりました。最新の盤面を確認してください。'};
+    const change=gomokuAction(game,member,body);
+    return 'error' in change?change:{games:{...games,gomoku:change.game}};
   }
-  if(!game||game.phase!=='playing')return {error:'新しいゲームを始めてください。'};
-  if(game.kind==='mines')return minesAction(game,body);
-  if(game.kind==='sudoku')return sudokuAction(game,body);
-  return {error:'対局の操作を確認してください。'};
+  if(kind==='reversi'){
+    const change=reversiAction(games?.reversi,member,body);
+    return 'error' in change?change:{games:{...games,reversi:change.game}};
+  }
+  const change=puzzleRaceAction(games?.races?.[kind],kind,member,body,now);
+  return 'error' in change?change:{games:{...games,races:{...games?.races,[kind]:change.race}}};
+}
+
+export function leaveRoomGames(games:RoomGames,member:number):RoomGames{
+  const {races}=games;
+  return {...games,gomoku:leaveGomoku(games.gomoku,member),reversi:leaveReversi(games.reversi,member),races:races&&{
+    mines:races.mines&&leavePuzzleRace(races.mines,member),
+    sudoku:races.sudoku&&leavePuzzleRace(races.sudoku,member),
+  }};
 }
 
 export function roomGameView(games:RoomGames|undefined,kind:RoomGameKind,member:number,names:string[]){
-  const game=games?.[kind];
-  if(game?.kind==='mines'){
-    const {size,mines:count}=puzzleLevels.find(level=>level.id===game.level)!;
-    const mines=new Set(game.mines??[]);
-    const open=new Set(game.opened);
-    const cells=Array.from({length:size**2},(_,cell)=>{
-      if(game.phase==='lost'&&mines.has(cell))return 'mine' as const;
-      if(!open.has(cell))return null;
-      return neighbors(cell,size).filter(next=>mines.has(next)).length;
-    });
-    return {member,names,game:{kind:game.kind,id:game.id,level:game.level,phase:game.phase,size,count,cells,flags:game.flags,hit:game.hit}};
+  if(kind==='gomoku'){
+    const game=games?.gomoku;
+    const info={member,names,gomokuComments:games?.gomokuComments??[]};
+    if(!game)return {...info,game:null};
+    const {moves,...view}=game;
+    return {...info,game:{...view,lastMove:moves?.at(-1)}};
   }
-  return {member,names,game:game??null};
+  if(kind==='reversi')return {member,names,gomokuComments:[],game:games?.reversi??null};
+  const race=games?.races?.[kind];
+  return {member,names,gomokuComments:[],game:race?puzzleRaceView(race,member):null};
 }
 export type RoomGameView=ReturnType<typeof roomGameView>;

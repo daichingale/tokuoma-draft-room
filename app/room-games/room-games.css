@@ -16,6 +16,7 @@
 .room-game-window button:hover:not(:disabled) { transform: none; }
 .room-game-heading a,.room-game-actions .secondary,.room-game-window .mini-keypad button { min-height: 44px; }
 .room-game-heading a { display: inline-flex; align-items: center; }
+.room-game-heading-actions { display: flex; align-items: center; gap: 8px; }
 .room-game-window button[aria-disabled=true] { cursor: default; }
 
 .room-game-window .room-game-status,.room-game-window .room-game-message {
@@ -62,3 +63,106 @@
 }
 
 .room-game-link-grid small { color: #c2cee0; font-size: .78rem; }
+
+.room-game-window[data-game=gomoku] { max-width: 980px; }
+.gomoku-window-layout { display: grid; gap: 16px; margin-block-start: 12px; }
+.gomoku-window-match,.gomoku-chat { min-width: 0; }
+
+.gomoku-turn-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 10px;
+  padding: 12px 14px;
+  border: 1px solid #51627c;
+  border-radius: 10px;
+  background: #23324a;
+}
+
+.gomoku-turn-card strong { font-size: clamp(1.2rem, 4vw, 1.55rem); line-height: 1.25; }
+.gomoku-turn-card p { margin: 4px 0 0; color: #d9e4f4; font-size: .875rem; line-height: 1.5; }
+.gomoku-turn-card[data-turn=mine] { border-color: #daff73; background: #daff73; color: #1b260d; }
+.gomoku-turn-card[data-turn=mine] p { color: #303b1e; }
+.gomoku-watch-label { white-space: nowrap; color: #e2ecfb; font-size: .875rem; }
+.room-game-seats span[data-active] { outline: 1px solid #daff73; outline-offset: -1px; }
+.room-game-seats small { margin-inline-start: .5rem; color: #daff73; }
+.room-game-window .gomoku-last-move,.room-game-window .gomoku-undo-result { margin: 8px 0; color: #e1edfc; font-size: .875rem; }
+.room-game-window .gomoku-board[data-your-turn] { outline: 2px solid #daff73; outline-offset: 2px; }
+
+.room-game-window .gomoku-stone[data-last]::after {
+  box-sizing: border-box;
+  width: 54%;
+  border: max(2px, .09em) solid #ffb356;
+  background: transparent;
+  box-shadow: 0 0 0 1px #69430b;
+}
+
+.gomoku-chat { padding: 12px; border: 1px solid #445671; border-radius: 10px; background: #182333; }
+.gomoku-chat h2 { margin: 0 0 8px; font-size: 1.06rem; }
+.gomoku-chat-log { max-height: min(44vh, 400px); min-height: 100px; overflow-y: auto; overscroll-behavior: contain; }
+.gomoku-chat-log p { margin: 0 4px 0 0; padding: 7px 0; color: #d6e3f3; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.gomoku-chat-log p + p { border-top: 1px solid #33435c; }
+.gomoku-chat-log strong { color: #f3f7ff; }
+.gomoku-cheers { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.gomoku-chat .secondary { min-height: 44px; font-size: .875rem; }
+.gomoku-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.gomoku-chat-form input { min-width: 0; min-height: 44px; font-size: 1rem; }
+
+@media (min-width: 800px) {
+  .gomoku-window-layout { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
+  .room-game-heading a.gomoku-chat-jump { display: none; }
+}
+
+@media (forced-colors: active) {
+  .room-game-window .gomoku-stone[data-last]::after { border-color: Highlight; }
+}
+
+.room-game-window:is([data-game=mines],[data-game=sudoku]) { max-width: 980px; }
+.puzzle-race-columns { display: grid; gap: 12px; }
+.puzzle-race-player { min-width: 0; padding: 12px; border-radius: 10px; border: 1px solid #445671; background: #182333; }
+.puzzle-race-player[data-own] { border-color: #91ab5f; }
+.puzzle-race-player-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.puzzle-race-player-heading h2 { margin: 0; font-size: 1.12rem; overflow-wrap: anywhere; }
+.puzzle-race-timer { color: #daff73; font-size: 1.3rem; font-variant-numeric: tabular-nums; font-weight: 750; }
+.room-game-window .puzzle-race-board-status { margin: 7px 0; color: #d7e3f4; font-size: .875rem; }
+.puzzle-race-preview { display: grid; grid-template-columns: repeat(var(--race-columns), minmax(0, 1fr)); gap: 2px; }
+.puzzle-race-preview span { aspect-ratio: 1; min-width: 0; display: grid; place-items: center; background: #253754; color: #eef3fa; border-radius: 3px; font-size: clamp(.72rem, 2vw, 1rem); }
+.puzzle-race-preview [data-open] { background: #405d5b; }
+.puzzle-race-preview [data-given] { background: #344963; font-weight: 750; }
+.puzzle-race-preview [data-mine] { background: #853a46; }
+@media (min-width: 700px) {
+  .puzzle-race-columns { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+}
+
+.reversi-board {
+  display: grid;
+  grid-template-columns: repeat(8,minmax(0,1fr));
+  max-width: 570px;
+  margin-block: 12px;
+  gap: 1px;
+  padding: 1px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #102f24;
+}
+.reversi-board > button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #358363;
+  touch-action: manipulation;
+}
+.reversi-board > button[data-available]::after {
+  content: '';
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #e1ffb3;
+}
+.reversi-board > button:focus-visible { outline: 2px solid #eaffc8; outline-offset: -3px; }
+.reversi-board .gomoku-stone { width: 77%; }

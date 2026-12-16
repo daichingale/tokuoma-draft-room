@@ -99,6 +99,7 @@
       <a class="button" href="https://tokuoma-draft-room.versionthree.chatgpt.site/omayowa">おまよわ番付</a>
       <a class="button" href="https://tokuoma-draft-room.versionthree.chatgpt.site/fighter-flow">ファイター選び</a>
       <a class="button" href="https://tokuoma-draft-room.versionthree.chatgpt.site/community">交流帳</a>
+      <a class="button" href="./crossword/">ネス窓語録クロスワード</a>
     </nav>
   </main>
   <script>
@@ -107,7 +108,7 @@
     const site = new URL(mainLink.href);
     const validRoom = /^[a-f0-9]{24}$/i;
     const validBoard = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-    const roomGames = new Set(['gomoku', 'mines', 'sudoku']);
+    const roomGames = new Set(['gomoku', 'mines', 'sudoku', 'reversi']);
 
     function canonicalPage(path) {
       return path.replace(/\/index\.html$/, '/').replace(/\/$/, '') || '/';

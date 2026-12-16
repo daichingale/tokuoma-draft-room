@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
+import MiniGameClose from './mini-game-close';
 import {useMiniGameTitleResult} from './mini-game-title-sync';
 import {boardArea,boardSize,computerMove,winningLine,type Difficulty,type Stone} from './gomoku';
 
@@ -82,7 +83,7 @@ export default function GomokuDialog({open,onClose,returnLabel}:{
   return <dialog ref={dialog} className="room-invite gomoku-dialog" aria-labelledby="gomoku-title" onClose={onClose}>
     <header>
       <h2 id="gomoku-title">五目並べ</h2>
-      <button type="button" className="secondary" autoFocus onClick={()=>dialog.current?.close()}>{returnLabel}</button>
+      <MiniGameClose label={returnLabel} autoFocus onClose={()=>dialog.current?.close()}/>
     </header>
     <div className="gomoku-controls">
       <label>対戦相手<select value={mode} disabled={moves.length>0&&!ended} onChange={event=>reset(event.target.value as Mode)}>

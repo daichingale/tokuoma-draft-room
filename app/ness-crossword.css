@@ -1,0 +1,21 @@
+.ness-crossword > p { margin: 0 0 8px; color: #d5e0ef; font-size: .875rem; }
+.ness-crossword-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: 1px; background: #101727; border: 1px solid #5b6c85; }
+.ness-crossword-grid > * { position: relative; min-width: 0; aspect-ratio: 1; }
+.ness-crossword-grid > button { border: 0; padding: 0; border-radius: 0; background: #ebf0f7; color: #111c2b; font-size: clamp(.72rem, 3.1vw, 1rem); font-weight: 750; }
+.ness-crossword-grid button[data-active] { background: #daff73; }
+.ness-crossword-grid button[data-error] { background: #ffd1d7; }
+.ness-crossword-grid button:hover { transform: none; }
+.ness-crossword-grid button:focus-visible { outline: 2px solid #273c92; outline-offset: -2px; }
+.ness-crossword-grid small { position: absolute; inset: 1px auto auto 2px; font-size: .55em; line-height: 1; }
+.ness-crossword-form { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; margin-block: 10px; }
+.ness-crossword-form label { grid-column: 1/-1; font-size: .875rem; }
+.ness-crossword-form input { min-width: 0; min-height: 44px; font-size: 1rem; }
+.ness-crossword-form .primary,.ness-crossword-check button { min-height: 44px; }
+.ness-crossword-check { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ness-crossword .ness-crossword-result { margin-block: 9px; color: #daff73; }
+.ness-crossword-clues { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 10px; margin-top: 10px; }
+.ness-crossword-clues h3 { margin: 0 0 5px; font-size: 1rem; }
+.ness-crossword-clues ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.ness-crossword-clues button { width: 100%; text-align: start; min-height: 44px; color: #e7effa; background: #23324a; font-size: .85rem; }
+.ness-crossword-clues button[aria-pressed=true] { border-color: #daff73; }
+.ness-crossword-clues button > span { white-space: nowrap; }

@@ -1,0 +1,94 @@
+{
+  "width": 12,
+  "height": 9,
+  "entries": [
+    {
+      "answer": "ナキノイッカイ",
+      "quote": "泣きの1回",
+      "clue": "負けたあとに、どうかもう一戦とお願いするフレーズ。",
+      "row": 5,
+      "col": 3,
+      "direction": "across"
+    },
+    {
+      "answer": "ナナメ",
+      "quote": "ななめ",
+      "clue": "縦でも横でもない方向。",
+      "row": 5,
+      "col": 3,
+      "direction": "down"
+    },
+    {
+      "answer": "オイスー",
+      "quote": "おいすー",
+      "clue": "「お」で始まる、力の抜けた4マスのあいさつ。",
+      "row": 4,
+      "col": 6,
+      "direction": "down"
+    },
+    {
+      "answer": "アールオービー",
+      "quote": "アール・オー・ビー様",
+      "clue": "「〇〇様」と呼ばれるロボットの、名前のアルファベット読み。",
+      "row": 7,
+      "col": 5,
+      "direction": "across"
+    },
+    {
+      "answer": "ライスクライマー",
+      "quote": "ライス喰ライマー",
+      "clue": "ごはんを食らう、アイスクライマー風の語録。",
+      "row": 0,
+      "col": 9,
+      "direction": "down"
+    },
+    {
+      "answer": "ナス",
+      "quote": "ナス🍆",
+      "clue": "ネスと一文字違いの、紫色の野菜。",
+      "row": 2,
+      "col": 8,
+      "direction": "across"
+    },
+    {
+      "answer": "サイキョウキャラ",
+      "quote": "最強キャラ",
+      "clue": "いちばん強いファイターだ、と断言する語録。",
+      "row": 0,
+      "col": 2,
+      "direction": "across"
+    },
+    {
+      "answer": "ボケルーラ",
+      "quote": "ボケルーラ",
+      "clue": "ツッコミの相方と、ワープの呪文を合わせた語録。",
+      "row": 4,
+      "col": 11,
+      "direction": "down"
+    },
+    {
+      "answer": "サイゼリヤ",
+      "quote": "ごめんなサイゼリヤ",
+      "clue": "「ごめんな〇〇」。謝るときに登場するファミレス。",
+      "row": 0,
+      "col": 2,
+      "direction": "down"
+    },
+    {
+      "answer": "ピオリム",
+      "quote": "ピオリム",
+      "clue": "「ピオ」で始まる、4マスの呪文名。",
+      "row": 3,
+      "col": 0,
+      "direction": "across"
+    },
+    {
+      "answer": "プーナメ",
+      "quote": "プーナメ",
+      "clue": "2マス目に伸ばし棒があり、「ナメ」で終わる語録。",
+      "row": 7,
+      "col": 0,
+      "direction": "across"
+    }
+  ]
+}
