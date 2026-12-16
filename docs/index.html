@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="特おま DRAFT ROOM。抽選された5体から3体を選んで、友だちとスマブラ対戦。">
+  <meta name="theme-color" content="#131722">
+  <title>特おま DRAFT ROOM</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #131722;
+      --panel: #1b2230;
+      --line: #445268;
+      --text: #f2f5f9;
+      --muted: #c0cad9;
+      --accent: #daff73;
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans JP", sans-serif;
+      color: var(--text);
+      background: var(--background);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(100%, 50rem); margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+    header {
+      padding: clamp(1.25rem, 5vw, 2.75rem);
+      border: 1px solid #505366;
+      border-radius: 1.15rem;
+      background: radial-gradient(ellipse at 100% 0, #3e344d, transparent 62%), var(--panel);
+    }
+    h1 { margin: 0; font-size: clamp(2.7rem, 9vw, 4.8rem); letter-spacing: -.07em; line-height: 1; }
+    h1 span { display: block; margin-top: .55rem; color: var(--accent); font-size: 1rem; letter-spacing: .14em; }
+    h2 { margin: 0 0 .8rem; font-size: 1.22rem; }
+    p { color: var(--muted); margin: .8rem 0 1.15rem; line-height: 1.6; }
+    .section { margin-top: .85rem; padding: clamp(1rem, 4vw, 1.5rem); border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      padding: .55rem .9rem;
+      border: 1px solid #7083a0;
+      border-radius: .6rem;
+      background: #28364d;
+      color: var(--text);
+      font: inherit;
+      font-weight: 680;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button:hover { background: #354766; }
+    .primary { color: #151c0d; background: var(--accent); border-color: var(--accent); }
+    .primary:hover { background: #edffaf; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .invite { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .55rem; align-items: end; }
+    label { display: grid; gap: .35rem; min-width: 0; }
+    input {
+      width: 100%;
+      min-width: 0;
+      min-height: 3rem;
+      padding: .55rem .75rem;
+      border: 1px solid #7083a0;
+      border-radius: .6rem;
+      background: #121a28;
+      color: var(--text);
+      font: inherit;
+    }
+    input::placeholder { color: #a5b2c6; }
+    input[aria-invalid=true] { border-color: #ffb2bb; }
+    input, .button { touch-action: manipulation; }
+    #invite-status { color: #ffb2bb; margin: .65rem 0 0; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+    @media (max-width: 32rem) {
+      .invite { grid-template-columns: minmax(0,1fr); }
+      nav .button { flex: 1 1 9rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>特おま<span>DRAFT ROOM</span></h1>
+      <p>抽選された5体から3体を選んで、友だちとスマブラ対戦。</p>
+      <a id="open-room" class="button primary" href="https://tokuoma-draft-room.versionthree.chatgpt.site/">特おまを開く</a>
+    </header>
+    <section class="section" aria-labelledby="invite-heading" id="invite-panel" hidden>
+      <h2 id="invite-heading">友だちの部屋に入る</h2>
+      <form class="invite" id="invite-form">
+        <label>招待リンク
+          <input id="invite-link" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+            placeholder="ここにリンクを貼り付け" aria-describedby="invite-status">
+        </label>
+        <button class="button" type="submit">参加画面を開く</button>
+      </form>
+      <p id="invite-status" role="alert" hidden></p>
+    </section>
+    <nav class="section" aria-label="特おまの機能">
+      <a class="button" href="https://tokuoma-draft-room.versionthree.chatgpt.site/teams">チーム対戦・ビンゴ</a>
+      <a class="button" href="https://tokuoma-draft-room.versionthree.chatgpt.site/omayowa">おまよわ番付</a>
+      <a class="button" href="https://tokuoma-draft-room.versionthree.chatgpt.site/fighter-flow">ファイター選び</a>
+      <a class="button" href="https://tokuoma-draft-room.versionthree.chatgpt.site/community">交流帳</a>
+    </nav>
+  </main>
+  <script>
+    const entry = new URL(location.href);
+    const mainLink = document.getElementById('open-room');
+    const site = new URL(mainLink.href);
+    const validRoom = /^[a-f0-9]{24}$/i;
+    const validBoard = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+    const roomGames = new Set(['gomoku', 'mines', 'sudoku']);
+
+    function canonicalPage(path) {
+      return path.replace(/\/index\.html$/, '/').replace(/\/$/, '') || '/';
+    }
+
+    function inviteDestination(value) {
+      const input = value.trim();
+      if (validRoom.test(input)) return new URL('?room=' + input.toLowerCase(), site);
+
+      let url;
+      try { url = new URL(input); } catch { return null; }
+      if (url.username || url.password) return null;
+
+      const fromSite = url.origin === site.origin;
+      if (!fromSite && (url.origin !== entry.origin || canonicalPage(url.pathname) !== canonicalPage(entry.pathname))) {
+        return null;
+      }
+
+      const params = url.searchParams;
+      const room = params.get('room');
+      const board = params.get('board');
+      const kind = params.get('game');
+      const mode = params.get('mode');
+      const path = fromSite ? canonicalPage(url.pathname) : board ? '/omayowa' : kind ? '/room-games' : mode === 'teams' ? '/teams' : '/';
+
+      if (path === '/omayowa' && board && validBoard.test(board)) {
+        const target = new URL('/omayowa', site);
+        target.searchParams.set('board', board.toLowerCase());
+        const day = params.get('day');
+        if (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) target.searchParams.set('day', day);
+        return target;
+      }
+
+      if (!room || !validRoom.test(room)) return null;
+      if (path !== '/' && path !== '/teams' && path !== '/room-games') return null;
+      const target = new URL(path, site);
+      target.searchParams.set('room', room.toLowerCase());
+      if (path === '/room-games') {
+        if (!roomGames.has(kind)) return null;
+        target.searchParams.set('game', kind);
+      }
+      return target;
+    }
+
+    const direct = inviteDestination(entry.href);
+    if (direct) {
+      mainLink.href = direct.href;
+      location.replace(direct.href);
+    }
+
+    const form = document.getElementById('invite-form');
+    const input = document.getElementById('invite-link');
+    const status = document.getElementById('invite-status');
+    document.getElementById('invite-panel').hidden = false;
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const target = inviteDestination(input.value);
+      if (target) {
+        location.assign(target.href);
+        return;
+      }
+      input.setAttribute('aria-invalid', 'true');
+      status.textContent = '特おまの招待リンクを貼り付けてください。';
+      status.hidden = false;
+      input.focus();
+    });
+    input.addEventListener('input', () => {
+      input.removeAttribute('aria-invalid');
+      status.hidden = true;
+    });
+  </script>
+</body>
+</html>
