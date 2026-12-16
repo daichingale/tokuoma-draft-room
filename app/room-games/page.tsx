@@ -7,6 +7,7 @@ import {reversiCounts,reversiLegalMoves,type ReversiGame} from '../reversi';
 import type {PuzzleRaceView} from '../room-puzzle-race';
 import {puzzleLevels,sudokuConflicts} from '../mini-game-rules';
 import {gomokuCommentLimit,isRoomGameKind,roomGameNames,type RoomGameKind,type RoomGameView} from '../room-games';
+import Bluff from './bluff';
 import './room-games.css';
 
 type Game=NonNullable<RoomGameView['game']>;
@@ -493,6 +494,8 @@ export default function RoomGamesWindow(){
       </div>}
       {kind==='reversi'&&<Reversi key={game?.id??kind} game={game?.kind==='reversi'?game:null}
         member={view.member} names={view.names} busy={busy} send={send}/>}
+      {kind==='bluff'&&<Bluff key={game?.kind==='bluff'?game.id+':'+game.results.length:'waiting'}
+        game={game?.kind==='bluff'?game:null} member={view.member} names={view.names} busy={busy} send={send}/>}
       {(kind==='mines'||kind==='sudoku')&&<PuzzleRace key={game?.id??kind}
         race={game?.kind==='mines'||game?.kind==='sudoku'?game:null} kind={kind} member={view.member} names={view.names} busy={busy} send={send}/>}
 

@@ -1,8 +1,9 @@
 import {boardArea,winningLine,type Stone} from './gomoku';
 import {leaveReversi,reversiAction,type ReversiGame} from './reversi';
+import {bluffAction,bluffView,leaveBluff,type BluffGame} from './room-bluff';
 import {leavePuzzleRace,puzzleRaceAction,puzzleRaceView,type PuzzleRace} from './room-puzzle-race';
 
-export const roomGameNames={gomoku:'五目並べ',mines:'マインスイーパー',sudoku:'数独',reversi:'リバーシ'} as const;
+export const roomGameNames={gomoku:'五目並べ',mines:'マインスイーパー',sudoku:'数独',reversi:'リバーシ',bluff:'選出ブラフ'} as const;
 export type RoomGameKind=keyof typeof roomGameNames;
 type GomokuGame={
   kind:'gomoku';id:string;seats:number[];board:number[];turn:Stone;moves?:number[];positionVersion?:number;
@@ -11,7 +12,7 @@ type GomokuGame={
 };
 export type GomokuComment={id:string;member:number;text:string;createdAt:number};
 export const gomokuCommentLimit=160;
-export type RoomGames={gomoku?:GomokuGame;reversi?:ReversiGame;gomokuComments?:GomokuComment[];races?:Partial<Record<'mines'|'sudoku',PuzzleRace>>};
+export type RoomGames={gomoku?:GomokuGame;reversi?:ReversiGame;bluff?:BluffGame;gomokuComments?:GomokuComment[];races?:Partial<Record<'mines'|'sudoku',PuzzleRace>>};
 type GomokuChange={game:GomokuGame|undefined}|{error:string};
 
 export function isRoomGameKind(value:unknown):value is RoomGameKind{
@@ -113,13 +114,20 @@ export function roomGameAction(
     const change=reversiAction(games?.reversi,member,body);
     return 'error' in change?change:{games:{...games,reversi:change.game}};
   }
+  if(kind==='bluff'){
+    const game=games?.bluff;
+    if(body.gameId!==(game?.id??null))return {error:'対戦が切り替わりました。最新の画面を確認してください。'};
+    const change=bluffAction(game,member,body);
+    return 'error' in change?change:{games:{...games,bluff:change.game}};
+  }
   const change=puzzleRaceAction(games?.races?.[kind],kind,member,body,now);
   return 'error' in change?change:{games:{...games,races:{...games?.races,[kind]:change.race}}};
 }
 
 export function leaveRoomGames(games:RoomGames,member:number):RoomGames{
   const {races}=games;
-  return {...games,gomoku:leaveGomoku(games.gomoku,member),reversi:leaveReversi(games.reversi,member),races:races&&{
+  return {...games,gomoku:leaveGomoku(games.gomoku,member),reversi:leaveReversi(games.reversi,member),
+    bluff:leaveBluff(games.bluff,member),races:races&&{
     mines:races.mines&&leavePuzzleRace(races.mines,member),
     sudoku:races.sudoku&&leavePuzzleRace(races.sudoku,member),
   }};
@@ -134,6 +142,10 @@ export function roomGameView(games:RoomGames|undefined,kind:RoomGameKind,member:
     return {...info,game:{...view,lastMove:moves?.at(-1)}};
   }
   if(kind==='reversi')return {member,names,gomokuComments:[],game:games?.reversi??null};
+  if(kind==='bluff'){
+    const game=games?.bluff;
+    return {member,names,gomokuComments:[],game:game?bluffView(game,member):null};
+  }
   const race=games?.races?.[kind];
   return {member,names,gomokuComments:[],game:race?puzzleRaceView(race,member):null};
 }

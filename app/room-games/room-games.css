@@ -166,3 +166,39 @@
 }
 .reversi-board > button:focus-visible { outline: 2px solid #eaffc8; outline-offset: -3px; }
 .reversi-board .gomoku-stone { width: 77%; }
+
+.room-bluff { margin-block: 16px; }
+.room-bluff p { font-size: 1rem; color: #cbd5e4; }
+.room-bluff .room-bluff-round { margin: 12px 0 0; font-size: .875rem; }
+.room-bluff-scores,.room-bluff-choices {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+.room-bluff-scores > div,.room-bluff-secret,.room-bluff-table {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #405169;
+  border-radius: 10px;
+  background: #182333;
+  overflow-wrap: anywhere;
+}
+.room-bluff-scores strong,.room-bluff-table strong { color: #d8ff62; }
+.room-bluff-secret,.room-bluff-table { margin-block: 12px; }
+.room-bluff-secret { border-color: #9587d9; background: #242239; }
+.room-bluff-secret span { color: #d6ccfb; font-size: .875rem; }
+.room-bluff-secret strong { font-size: 1.25rem; }
+.room-bluff-table p { margin: 0; }
+.room-bluff-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: 8px; }
+.room-bluff-cards > * { display: grid; place-items: center; padding: 10px; background: #202d41; border: 1px solid #485568;
+  border-radius: 8px; min-height: 52px; overflow-wrap: anywhere; text-align: center; }
+.room-bluff button { font-size: 1rem; }
+.room-bluff-history { margin-block: 12px; }
+.room-bluff-history summary { cursor: pointer; padding-block: 8px; }
+.room-bluff-history li { margin-block: 8px; padding-inline-start: 4px; }
+.room-bluff-history ol { list-style: decimal; padding-inline-start: 1.5em; }
+.room-bluff-cards button[aria-pressed=true] { background: #d8ff62; color: #172011; border-color: #d8ff62; }
+.room-bluff-compose { display: grid; gap: 8px; margin-block: 12px; }
+.room-bluff-compose label { display: grid; gap: 6px; font-size: .875rem; }
+.room-bluff-compose input { font-size: 1rem; }
