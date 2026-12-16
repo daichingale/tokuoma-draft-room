@@ -23,6 +23,7 @@ import NextRoundPanel from './next-round-panel';
 import RoomSettings from './room-settings';
 import RoomActions from './room-actions';
 import GomokuDialog from './gomoku-dialog';
+import RoomGameLinks from './room-game-links';
 import MiniGames,{MiniGamesEntry,extraGames,type ExtraGame} from './mini-games';
 import {QuickGuide,RoomGuide} from './room-guide';
 import {tokuomaStep} from './tokuoma-guide';
@@ -317,8 +318,7 @@ return <main className={room?.joined?'room-page':undefined} data-room-view={room
   {label:'友だちを招待する',hint:'この部屋の招待リンクを表示',keywords:'URL 共有 コピー',run:()=>setInviteOpen(true)},
   {label:'キャラ対策メモ',hint:'ファイター別のメモを開く',keywords:'攻略 ノート',run:()=>setNoteFighter(null)},
   {label:'部屋の設定',hint:room.host===room.member?'公開範囲や交代ルールを設定':'部屋のルールを確認',keywords:'ルール 公開 交代',run:openRoomSettings},
-  ...(canPlayMiniGames?[{label:'五目並べ',hint:'待ち時間にミニゲームで遊ぶ',keywords:'ごもく CPU ゲーム 暇つぶし',run:()=>openMiniGame('gomoku')}]:[]),
-  ...(canPlayMiniGames?extraGames.map(({id,name,detail,keywords})=>({label:id==='wolf'?'オンライン人狼':name,hint:id==='wolf'?'同じ部屋で4〜10人':detail,keywords:'ミニゲーム '+keywords,run:()=>openMiniGame(id)})):[]),
+  ...(canPlayMiniGames?extraGames.filter(game=>game.id==='four'||game.id==='wolf').map(({id,name,detail,keywords})=>({label:id==='wolf'?'オンライン人狼':name,hint:id==='wolf'?'同じ部屋で4〜10人':detail,keywords:'ミニゲーム '+keywords,run:()=>openMiniGame(id)})):[]),
   ...(!room.finished&&room.pair.length<2?[{label:'ひとり特おま',hint:'相手を待つ間に練習する',keywords:'抽選 練習 日替わり',run:()=>setPracticeOpen(true)}]:[]),
 ]}/><button className="secondary" onClick={()=>setInviteOpen(true)}>招待する</button><button className="secondary" type="button" onClick={()=>setNoteFighter(null)}>対策メモ</button><button ref={commentToggle} className="secondary" type="button" aria-expanded={commentsOpen} aria-controls="tokuoma-comments"
   onClick={()=>commentsOpen?closeComments():setCommentsOpen(true)}>{commentsOpen?'コメントを閉じる':'コメント'}</button><button className="secondary" disabled={busy} onClick={()=>setLeaving(true)}>退室する</button></div></section>
@@ -343,6 +343,7 @@ return <main className={room?.joined?'room-page':undefined} data-room-view={room
   <div><h2>オンライン人狼</h2><p>{room.wolf.phase==='lobby'?'村が参加者を募集中です。':room.wolf.phase==='result'?'村の結果を確認できます。':'村で人狼が進行中です。'}</p></div>
   <button className="secondary" onClick={()=>openMiniGame('wolf')}>村を開く</button>
 </section>}
+{roomView!=='records'&&<RoomGameLinks room={id}/>}
 {canPlayMiniGames&&roomView!=='records'&&<MiniGamesEntry online openGame={openMiniGame} gomokuResumable={gomoku==='paused'}/>}
 {roomView==='play'&&!room.finished&&room.pair.length<2&&<PracticeDraftEntry waiting onOpen={()=>setPracticeOpen(true)}/>}
 {room.prediction&&roomView!=='lobby'&&<PredictionPanel data={room.prediction} pair={room.pair} members={room.members} member={room.member}

@@ -21,10 +21,10 @@ export function MiniGamesEntry({openGame,gomokuResumable,online=false}:{
     <h2 id="mini-games-title">ミニゲーム</h2>
     <small className="muted">クリアや対局の記録で、交流帳の称号を集められます。</small>
     <div className="mini-games-menu">
-      <button className="secondary" onClick={()=>openGame('gomoku')}>
+      {!online&&<button className="secondary" onClick={()=>openGame('gomoku')}>
         <strong>{gomokuResumable?'五目並べに戻る':'五目並べ'}</strong><small>CPU戦・同じ端末で2人</small>
-      </button>
-      {extraGames.map(({id,name,detail})=><button key={id} className="secondary" onClick={()=>openGame(id)}>
+      </button>}
+      {extraGames.filter(game=>!online||game.id==='four'||game.id==='wolf').map(({id,name,detail})=><button key={id} className="secondary" onClick={()=>openGame(id)}>
         <strong>{online&&id==='wolf'?'オンライン人狼':name}</strong><small>{online&&id==='wolf'?'部屋のメンバーで4〜10人':detail}</small>
       </button>)}
     </div>

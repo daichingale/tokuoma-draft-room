@@ -1,3 +1,9 @@
+export const puzzleLevels=[
+  {id:'normal',label:'ノーマル',size:8,mines:10,clues:42},
+  {id:'hard',label:'ハード',size:12,mines:25,clues:32},
+  {id:'ultra',label:'ウルトラハード',size:16,mines:55,clues:25},
+] as const;
+
 export function shuffled<T>(items:readonly T[],random=Math.random){
   const result=[...items];
   for(let i=result.length-1;i>0;i--){
