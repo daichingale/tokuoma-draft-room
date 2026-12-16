@@ -2,10 +2,19 @@ export const fighters='マリオ|ドンキーコング|リンク|サムス|ダ�
 // RANDOM has its own card, but is not a fighter portrait.
 export const playableFighterCount = fighters.length - 1;
 
-export function draw(includeRandom = false) {
+// Existing fighter IDs, in DLC release order from Piranha Plant to Sora.
+export const dlcFighterIds: readonly number[] = [74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85];
+
+export function readExcludedDlc(value: unknown): number[] | null {
+  if (!Array.isArray(value) || value.length > dlcFighterIds.length ||
+      !value.every(id => typeof id === 'number' && dlcFighterIds.includes(id))) return null;
+  return dlcFighterIds.filter(id => value.includes(id));
+}
+
+export function draw(includeRandom = false, excludedDlc: readonly number[] = []) {
   // RANDOM is appended so existing fighter IDs stay stable.
   const poolSize = includeRandom ? fighters.length : playableFighterCount;
-  const pool = Array.from({ length: poolSize }, (_, index) => index);
+  const pool = Array.from({ length: poolSize }, (_, index) => index).filter(id => !excludedDlc.includes(id));
   const sample = new Uint32Array(1);
   for (let i = pool.length - 1; i > 0; i--) {
     const limit = Math.floor(4294967296 / (i + 1)) * (i + 1);

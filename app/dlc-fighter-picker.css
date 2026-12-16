@@ -1,0 +1,58 @@
+.dlc-fighter-picker {
+  min-inline-size: 0;
+  margin-block: 14px;
+  padding: 10px;
+  border: 1px solid #405268;
+  border-radius: 8px;
+}
+
+.dlc-fighter-picker legend {
+  padding-inline: 5px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.dlc-fighter-picker p {
+  margin: 0 0 8px;
+  color: #c0cad9;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.dlc-fighter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  margin-block-end: 6px;
+}
+
+.dlc-fighter-actions button { min-height: 44px; font-size: .875rem; }
+.dlc-fighter-actions span { color: #c0cad9; font-size: .875rem; }
+
+.dlc-fighter-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+  gap: 4px;
+}
+
+.dlc-fighter-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 6px;
+  color: #edf0f4;
+  font-size: .875rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.dlc-fighter-options input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #daff73;
+}

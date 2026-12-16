@@ -1,16 +1,11 @@
 'use client';
 
 import {useState,type CSSProperties,type ReactNode} from 'react';
-import {neighbors,placeMines,revealCells,sudokuConflicts} from './mini-game-rules';
+import {neighbors,placeMines,revealCells,sudokuConflicts,puzzleLevels as levels} from './mini-game-rules';
 import {useMiniGameTitleResult} from './mini-game-title-sync';
 import {generateSudoku} from './sudoku-generator';
 import {formatPuzzleTime,usePuzzleTimer} from './puzzle-timer';
 
-const levels=[
-  {id:'normal',label:'ノーマル',size:8,mines:10,clues:42},
-  {id:'hard',label:'ハード',size:12,mines:25,clues:32},
-  {id:'ultra',label:'ウルトラハード',size:16,mines:55,clues:25},
-] as const;
 type Level=typeof levels[number];
 
 function Puzzle({kind,children}:{kind:'mines'|'sudoku';children:(level:Level,key:number)=>ReactNode}){

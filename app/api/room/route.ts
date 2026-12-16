@@ -1,6 +1,7 @@
 import {changeTeamGame,newTeamGame,type TeamGame} from '../../team-game';
 import {digest} from '../../community/identity';
 import type {OnlineWolfResult} from '../../mini-game-results';
+import {isRoomGameKind,leaveGomoku,roomGameAction,roomGameView,type RoomGames} from '../../room-games';
 import {wolfAction,wolfDeparture,wolfView,type WolfGame} from '../../room-wolf';
 import {recordComment,type CommentActivity} from './comment-activity';
 import {findPlayerRooms} from './player-rooms';
@@ -12,7 +13,7 @@ import {applauseMessages} from '../../gacha-catalog';
 import {entranceEvents,equippedReward,ownedQuote} from '../gacha/store';
 import {reactions,readQuotes} from '../../reactions';
 import {predictionView,type Vote} from './predictions';
-import { draw, playableFighterCount } from '../../fighters';
+import { draw, playableFighterCount, readExcludedDlc } from '../../fighters';
 import {isAvatarShirt} from '../../avatar-shirts';
 import {avatarLook,readAvatarLook,type AvatarLook} from '../../avatar-style';
 import type {StatsGame} from '../../room-stats';
@@ -25,7 +26,7 @@ type Match = { jv3?:boolean; pair?: number[]; relay?:boolean; startingStocks?:nu
 
 type NextMatchConfirmation = { round: number; pair: number[]; confirmed: number[] };
 type NextSeat = 'watch' | 'queue';
-type Room = GameRoomDetails & { teamGame?:TeamGame; entrances?:Awaited<ReturnType<typeof entranceEvents>>; wolf?: WolfGame; nextSeats?: Record<number,NextSeat>; quotes?:string[]; host?:number;announcement?:{text:string;visible:boolean};votes?:Vote[]; applause?:{member:number;at:number}; nextMatch?: NextMatchConfirmation; rotation?: Rotation; overlayKey?: string; drafts?: DraftSnapshot[]; includeRandom?: boolean; nextIncludeRandom?: boolean; interruptedRound?: number; mode?: DraftMode; nextMode?: DraftMode; queue?: number[]; setup?: boolean; members?: Member[]; players: Player[]; round: number; mii: boolean; comments?: Comment[]; matches?: Match[] };
+type Room = GameRoomDetails & { games?:RoomGames; teamGame?:TeamGame; entrances?:Awaited<ReturnType<typeof entranceEvents>>; wolf?: WolfGame; nextSeats?: Record<number,NextSeat>; quotes?:string[]; host?:number;announcement?:{text:string;visible:boolean};votes?:Vote[]; applause?:{member:number;at:number}; nextMatch?: NextMatchConfirmation; rotation?: Rotation; overlayKey?: string; drafts?: DraftSnapshot[]; includeRandom?: boolean; nextIncludeRandom?: boolean; excludedDlc?: number[]; nextExcludedDlc?: number[]; interruptedRound?: number; mode?: DraftMode; nextMode?: DraftMode; queue?: number[]; setup?: boolean; members?: Member[]; players: Player[]; round: number; mii: boolean; comments?: Comment[]; matches?: Match[] };
 const capacity = 16;
 const roomLifetime = 24 * 60 * 60 * 1000;
 const seatedPlayer = ({ token, name }: Member): Player => ({
@@ -36,10 +37,12 @@ const applyNextDraftSettings = (room: Room) => {
   delete room.nextMode;
   if (room.nextIncludeRandom !== undefined) room.includeRandom = room.nextIncludeRandom;
   delete room.nextIncludeRandom;
+  if (room.nextExcludedDlc !== undefined) room.excludedDlc = room.nextExcludedDlc;
+  delete room.nextExcludedDlc;
 };
 const start = (room: Room) => {
   applyNextDraftSettings(room);
-  room.players = room.players.map(p => ({ ...seatedPlayer(p), candidates: draw(room.includeRandom === true) }));
+  room.players = room.players.map(p => ({ ...seatedPlayer(p), candidates: draw(room.includeRandom === true, room.excludedDlc) }));
   room.setup = false;
   delete room.interruptedRound;
   delete room.nextMatch;
@@ -160,6 +163,7 @@ function view(room: Room, token: string) {
     announcement:member===host||room.announcement?.visible?room.announcement??null:null,
     round: room.round, reveal, finished: result?.finished ?? false, started, setup: !!room.setup,
     mode: room.mode ?? 'secret', nextMode: room.nextMode,
+    excludedDlc: room.excludedDlc ?? [], nextExcludedDlc: room.nextExcludedDlc,
     includeRandom: room.includeRandom === true, nextIncludeRandom: room.nextIncludeRandom, queue: room.queue ?? [], interruptedRound: room.setup ? room.interruptedRound : undefined, mii: true,
     members: members.map(p => ({ name: p.name, left: !!p.left, ...avatarLook(p) })),
     pair, applause:reveal&&!result?.finished?room.applause??null:null, nextMatch: next && { pair: next.pair, confirmed: next.confirmed,
@@ -228,6 +232,8 @@ export async function GET(req: Request) {
       fighters:state.fighters,stocks:state.stocks,indices:state.indices,winner:state.winner,
       comments:[...(room.comments??[]).filter(comment=>comment.broadcast).slice(-20).map(({id,text,createdAt,style,quote})=>({id,text,createdAt,style,quote})),...(room.entrances??[])]});
   }
+  const game = query.get('game');
+  if (game !== null && !isRoomGameKind(game)) return json({error:'ゲームを確認してください。'},400);
   const revision = req.headers.get('X-Room-Revision');
   const knownVersion = revision !== null && /^\d+$/.test(revision) ? Number(revision) : -1;
   const row = await env.DB!.prepare(
@@ -236,7 +242,15 @@ export async function GET(req: Request) {
   if (!row || row.expires < Date.now()) return json({ error: '部屋が見つからないか、有効期限が切れています。' }, 404);
   const headers = { 'Cache-Control': 'no-store', 'X-Room-Revision': String(row.version) };
   if (row.data === null) return new Response(null, { status: 304, headers });
-  return Response.json(view(JSON.parse(row.data), req.headers.get('X-Player-Token') || ''), { headers });
+  const room:Room = JSON.parse(row.data);
+  const token = req.headers.get('X-Player-Token') || '';
+  if (isRoomGameKind(game)) {
+    const members = room.members ?? room.players;
+    const member = members.findIndex(item => item.token === token && !item.left);
+    if (member < 0) return json({error:'対戦部屋に参加してから遊べます。'},403);
+    return Response.json(roomGameView(room.games,game,member,members.map(item=>item.name)),{headers});
+  }
+  return Response.json(view(room, token), { headers });
 }
 
 export async function POST(req: Request) {
@@ -261,8 +275,10 @@ export async function POST(req: Request) {
     }
     const name = String(body.name || 'プレイヤー').trim().slice(0, 20) || 'プレイヤー';
     if (body.action === 'create') {
+      const excludedDlc = body.excludedDlc === undefined ? [] : readExcludedDlc(body.excludedDlc);
+      if (!excludedDlc) return json({ error: 'DLCファイターの抽選設定を確認してください。' }, 400);
       const id = crypto.randomUUID().replaceAll('-', '').slice(0, 24);
-      const room: Room = { includeRandom: body.includeRandom === true, setup: true, mode: isDraftMode(body.mode) ? body.mode : 'open', players: [{ token, name, candidates: [], picks: null, again: false }], round: 1, mii: true, comments: [], entrances:await entranceEvents([{token,name}]), matches: [] };
+      const room: Room = { excludedDlc, includeRandom: body.includeRandom === true, setup: true, mode: isDraftMode(body.mode) ? body.mode : 'open', players: [{ token, name, candidates: [], picks: null, again: false }], round: 1, mii: true, comments: [], entrances:await entranceEvents([{token,name}]), matches: [] };
       if(body.teams===true)room.teamGame=newTeamGame();
       await env.DB!.prepare('INSERT INTO rooms (id,data,version,expires) VALUES (?,?,0,?)').bind(id, JSON.stringify(room), Date.now() + roomLifetime).run();
       return json({ id, ...view(room, token) });
@@ -272,6 +288,19 @@ export async function POST(req: Request) {
         .first<{ data: string; version: number; expires: number }>();
       if (!row || row.expires < Date.now()) return json({ error: '部屋が見つからないか、有効期限が切れています。' }, 404);
       const room: Room = JSON.parse(row.data);
+      if (body.action === 'roomGame') {
+        const members = room.members ?? room.players;
+        const member = members.findIndex(item => item.token === token && !item.left);
+        if (member < 0) return json({error:'対戦部屋に参加してから遊べます。'},403);
+        if (!isRoomGameKind(body.game)) return json({error:'ゲームを確認してください。'},400);
+        const change = roomGameAction(room.games,body.game,member,body);
+        if ('error' in change) return json({error:change.error},409);
+        room.games = {...room.games,[body.game]:change.game};
+        const result = await env.DB!.prepare('UPDATE rooms SET data=?,version=version+1 WHERE id=? AND version=?')
+          .bind(JSON.stringify(room),body.id,row.version).run();
+        if (result.meta.changes) return json(roomGameView(room.games,body.game,member,members.map(item=>item.name)));
+        continue;
+      }
       const wolfWasFinished=room.wolf?.phase==='result';
       const seatedBefore=new Set(room.players.map(player=>player.token));
       let completedRound:number|null=null;
@@ -309,6 +338,7 @@ export async function POST(req: Request) {
           } else if (me >= 0) vacateSeat(room, members, queue, me);
           if(room.nextSeats)delete room.nextSeats[member];
           wolfDeparture(room.wolf,member,members[member].name);
+          if (room.games?.gomoku) room.games.gomoku = leaveGomoku(room.games.gomoku,member);
           members[member].left = true;
           const host=hostIndex(room);
           if(host>=0)room.host=host;
@@ -410,6 +440,21 @@ export async function POST(req: Request) {
           } else {
             room.includeRandom = body.includeRandom;
             delete room.nextIncludeRandom;
+          }
+        } else if (body.action === 'setDlcFighters') {
+          if (member !== hostIndex(room)) return json({ error: '抽選設定を変更できるのは部屋主です。' }, 403);
+          const excludedDlc = readExcludedDlc(body.excludedDlc);
+          if (!excludedDlc) return json({ error: 'DLCファイターの抽選設定を確認してください。' }, 400);
+          if (isPlaying(room)) {
+            const current = room.excludedDlc ?? [];
+            if (excludedDlc.length === current.length && excludedDlc.every(id => current.includes(id))) {
+              delete room.nextExcludedDlc;
+            } else {
+              room.nextExcludedDlc = excludedDlc;
+            }
+          } else {
+            room.excludedDlc = excludedDlc;
+            delete room.nextExcludedDlc;
           }
         } else if (body.action === 'moveToSpectators') {
           if (member !== hostIndex(room)) return json({ error: '対戦者を移動できるのは部屋主です。' }, 403);

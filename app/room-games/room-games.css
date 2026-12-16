@@ -1,0 +1,64 @@
+.room-game-window {
+  max-width: 670px;
+  margin-inline: auto;
+  padding: 18px clamp(10px, 4vw, 24px) calc(20px + env(safe-area-inset-bottom));
+}
+
+.room-game-heading,.room-game-actions,.room-game-seats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.room-game-heading { justify-content: space-between; }
+.room-game-heading h1 { margin: 0; font-size: clamp(1.4rem, 5vw, 2rem); letter-spacing: 0; }
+.room-game-window button:hover:not(:disabled) { transform: none; }
+.room-game-heading a,.room-game-actions .secondary,.room-game-window .mini-keypad button { min-height: 44px; }
+.room-game-heading a { display: inline-flex; align-items: center; }
+.room-game-window button[aria-disabled=true] { cursor: default; }
+
+.room-game-window .room-game-status,.room-game-window .room-game-message {
+  margin-block: 12px;
+  font-size: 1rem;
+  color: #edf0f4;
+}
+
+.room-game-window .room-game-error { color: #ffb7bc; }
+.room-game-seats span { padding: 6px 10px; background: #232f41; border-radius: 6px; overflow-wrap: anywhere; }
+.room-game-actions { margin-block: 10px; }
+.room-game-actions label,.room-game-actions select { font-size: 1rem; }
+.room-game-actions select { min-height: 44px; padding: 6px 8px; color: #edf0f4; background: #212d3e; border-radius: 6px; }
+.room-game-actions button[aria-pressed=true] { color: #171f11; background: #daff73; }
+.room-game-window .gomoku-board { width: 100%; max-width: none; margin-block: 12px; }
+.room-game-window .room-game-mineboard { grid-template-columns: repeat(var(--mine-columns), minmax(27px, 1fr)); min-width: calc(29px * var(--mine-columns)); }
+.room-game-window .mine-board-scroll { overflow-x: auto; }
+
+.room-game-links {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #405169;
+  border-radius: 12px;
+  background: #182333;
+}
+
+.room-game-links h2 { margin: 0 0 8px; font-size: 1.05rem; }
+
+.room-game-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 8px;
+}
+
+.room-game-link-grid a {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 8px 10px;
+  color: #e6f5b6;
+  background: #202d41;
+  font-size: .9rem;
+}
+
+.room-game-link-grid small { color: #c2cee0; font-size: .78rem; }

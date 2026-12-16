@@ -2,6 +2,7 @@
 
 import {useEffect,useRef} from 'react';
 import GameRoomCodeEditor from './game-room-code-editor';
+import DlcFighterPicker from './dlc-fighter-picker';
 import {rotationLabels,type Rotation} from './room-rotation';
 import {draftModes,type DraftMode} from './draft-mode';
 
@@ -10,6 +11,7 @@ type Settings={
   rotation:Rotation;
   mode:DraftMode;nextMode?:DraftMode;
   includeRandom:boolean;nextIncludeRandom?:boolean;overlayKey?:string;
+  excludedDlc:number[];nextExcludedDlc?:number[];
 };
 
 export default function RoomSettings({room,busy,error,act,onClose}:{
@@ -27,7 +29,7 @@ export default function RoomSettings({room,busy,error,act,onClose}:{
     <header><h2 id="room-settings-title">部屋の設定</h2>
       <button className="secondary" type="button" onClick={()=>dialog.current?.close()}>閉じる</button>
     </header>
-    {!host&&<p>交代ルールは部屋主が変更できます。</p>}
+    {!host&&<p>交代ルールと抽選設定は部屋主が変更できます。</p>}
     {error&&<p className="error" role="alert">{error}</p>}
     <label className="room-draft-mode">待ち列があるときの交代
       <select value={room.rotation} disabled={busy||!host} onChange={e=>void act('setRotation',{rotation:e.target.value})}>
@@ -58,6 +60,8 @@ export default function RoomSettings({room,busy,error,act,onClose}:{
       <small>{room.started?'次の抽選から反映':'次に配る候補に反映'}</small>
     </div>
     </>}
+    <DlcFighterPicker excluded={room.nextExcludedDlc??room.excludedDlc??[]} disabled={busy||!host}
+      started={room.started} onChange={excludedDlc=>void act('setDlcFighters',{excludedDlc})}/>
     {host&&<div className="room-draft-mode">
       {room.overlayKey?<label>配信用URL
         <input readOnly value={typeof location==='undefined'?'':location.origin+'/?overlay='+new URLSearchParams(location.search).get('room')+'#'+room.overlayKey} onFocus={e=>e.currentTarget.select()}/>
