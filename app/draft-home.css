@@ -1,0 +1,170 @@
+.entry-layout > .draft-home {
+  --home-ink: #f1f5f9;
+  --home-muted: #c0cad9;
+  --home-green: #daff73;
+  padding: clamp(14px, 4vw, 36px);
+  border: 1px solid #4a5262;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 92% 4%, #3d334d 0, transparent 46%), #171c28;
+}
+
+.draft-home-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 3vw, 36px);
+  margin-block-end: clamp(18px, 4vw, 30px);
+}
+
+.draft-home-intro h1 {
+  margin: 0;
+  color: var(--home-ink);
+  font-size: clamp(2.25rem, 7vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+
+.draft-home-intro h1 span {
+  display: block;
+  margin-block-start: 9px;
+  color: var(--home-green);
+  font-size: clamp(.86rem, 2.6vw, 1.25rem);
+  letter-spacing: .14em;
+}
+
+.draft-home-intro p {
+  max-width: 30ch;
+  margin: 12px 0 0;
+  color: var(--home-muted);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.draft-home-portraits {
+  display: flex;
+  align-items: center;
+  padding-inline: 5px;
+  isolation: isolate;
+}
+
+.draft-home-portraits .fighter-image {
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 10vw, 88px);
+  height: clamp(54px, 15vw, 120px);
+  border: 1px solid #72708e;
+  border-radius: clamp(6px, 1vw, 13px);
+  margin-inline: clamp(-7px, -1vw, -3px);
+  background: linear-gradient(155deg, #51506f, #25253b);
+  box-shadow: 0 8px 14px #0b0e1a80;
+}
+
+.draft-home-portraits .fighter-image:first-child { transform: rotate(-11deg); }
+.draft-home-portraits .fighter-image:last-child { transform: rotate(11deg); }
+.draft-home-portraits .fighter-image:nth-child(2) {
+  z-index: 1;
+  transform: translateY(-5px);
+  border-color: var(--home-green);
+  background: linear-gradient(155deg, #52634b, #26322b);
+}
+
+.draft-home-portraits .fighter-image img {
+  width: 86%;
+  height: 77%;
+  object-fit: contain;
+}
+
+.draft-home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.draft-home-card {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid #48546c;
+  border-radius: 14px;
+  background: #101623;
+}
+
+.draft-home-create { border-color: #778a57; }
+
+.draft-home-card h2 {
+  margin: 0 0 3px;
+  color: var(--home-ink);
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.draft-home-card > label {
+  color: var(--home-ink);
+  font-size: .875rem;
+}
+
+.draft-home-card > label small {
+  margin-inline-start: 5px;
+  color: var(--home-muted);
+  font-size: .8rem;
+}
+
+.draft-home-card > input {
+  min-width: 0;
+  min-height: 46px;
+  background: #1b2434;
+  font-size: 1rem;
+}
+
+.draft-home-card > input::placeholder { color: #a5b0c4; }
+
+.draft-home-card > button {
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: .9375rem;
+  font-weight: 750;
+}
+
+.draft-home-card > .primary { background: var(--home-green); color: #171e0d; }
+.draft-home-card > .secondary { border-color: #71829d; color: var(--home-ink); background: #263349; }
+.draft-home-card > .secondary:hover { background: #31415a; }
+
+.draft-home-card > p {
+  margin: 0;
+  color: var(--home-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.draft-home-card > p.draft-home-error { color: #ffadb7; }
+.draft-home-card > input[aria-invalid=true] { border-color: #ffadb7; }
+.draft-home :focus-visible { outline: 2px solid var(--home-green); outline-offset: 3px; }
+
+.draft-home > .quick-guide,
+.draft-home-card > .quick-guide {
+  margin-block: 6px 0;
+  font-size: .875rem;
+}
+
+.draft-home .quick-guide summary { min-height: 44px; }
+
+.draft-home .random-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.draft-home .random-option input { width: auto; margin: 0; }
+
+@media (max-width: 620px) {
+  .draft-home-actions { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draft-home button { transition: none; }
+  .draft-home button:hover:not(:disabled) { transform: none; }
+}
