@@ -6,6 +6,7 @@ import './room-games/room-games.css';
 const games = [
   {kind:'gomoku',detail:'2人対戦・観戦'},
   {kind:'reversi',detail:'2人対戦・観戦'},
+  {kind:'bluff',detail:'ウソを見破る2人対戦・観戦'},
   {kind:'mines',detail:'クリアタイムを競う'},
   {kind:'sudoku',detail:'クリアタイムを競う'},
   {kind:'crossword',detail:'ネス窓語録から出題'},

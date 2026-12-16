@@ -108,7 +108,7 @@
     const site = new URL(mainLink.href);
     const validRoom = /^[a-f0-9]{24}$/i;
     const validBoard = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-    const roomGames = new Set(['gomoku', 'mines', 'sudoku', 'reversi']);
+    const roomGames = new Set(['gomoku', 'mines', 'sudoku', 'reversi', 'bluff']);
 
     function canonicalPage(path) {
       return path.replace(/\/index\.html$/, '/').replace(/\/$/, '') || '/';
