@@ -1,5 +1,6 @@
 'use client';
 import {useState,useEffect,useRef} from 'react';
+import './draft-home.css';
 import {fighters} from './fighters';
 import RematchPanel from './rematch-panel';
 import StreamOverlay from './stream-overlay';
@@ -41,9 +42,27 @@ const pendingRoomLabels:Record<string,string>={
   comment:'コメントを送信しています…',reaction:'リアクションを送信しています…',
 };
 
+function invitedRoomId(input: string, origin: string): string | null {
+  const value = input.trim();
+  const idPattern = /^[0-9a-f]{24}$/i;
+  if (idPattern.test(value)) return value.toLowerCase();
+
+  try {
+    const url = new URL(value);
+    if (url.origin !== origin || url.pathname !== '/' || url.username || url.password) return null;
+    const id = url.searchParams.get('room');
+    return id && idPattern.test(id) ? id.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Home(){const [mode,setMode]=useState<DraftMode>('open'),[includeRandom,setIncludeRandom]=useState(false);const[id,setId]=useState(''),[token,setToken]=useState(''),[room,setRoom]=useState<any>(null),[name,setName]=useState(''),[draft,setDraft]=useState<{round:number;slots:DraftSlots}|null>(null),[pendingAction,setPendingAction]=useState<string|null>(null),[error,setError]=useState(''),[connectionError,setConnectionError]=useState(''),[leaving,setLeaving]=useState(false);
 const busy=pendingAction!==null;
 const [inviteOpen,setInviteOpen]=useState(false);
+const [inviteLink,setInviteLink]=useState('');
+const [inviteError,setInviteError]=useState('');
+const inviteInput=useRef<HTMLInputElement>(null);
 const [practiceOpen,setPracticeOpen]=useState(false);
 const [gomoku,setGomoku]=useState<'new'|'open'|'paused'>('new');
 const [miniGame,setMiniGame]=useState<ExtraGame|null>(null);
@@ -209,13 +228,75 @@ return <main className={room?.joined?'room-page':undefined} data-room-view={room
 {practiceOpen&&<PracticeDraft onClose={()=>setPracticeOpen(false)}/>}
 {noteFighter!==undefined&&<FighterNotesDialog initialFighter={noteFighter} onClose={()=>setNoteFighter(undefined)}/>}
 {inviteOpen&&<RoomInvite title="特おま対戦に参加" onClose={()=>setInviteOpen(false)}/>}
-{!id?<section className="panel home-entry" aria-labelledby="home-title"><h1 id="home-title">特おま対戦</h1><p className="home-intro">友だちとスマブラで、抽選された5体から3体を選んで対戦。</p><QuickGuide><ol><li>部屋を作って、友だちに招待リンクを送る。</li><li>2人で準備完了を押して、出場する3体を選ぶ。</li><li>スマブラで対戦し、1戦ごとに勝者と残りストックを記録。</li></ol></QuickGuide><form className="home-create" onSubmit={e=>{e.preventDefault();if(!busy&&token)act('create',{mode,includeRandom});}}><label htmlFor="name">名前 <small>任意</small></label><input id="name" placeholder="名前を入力（任意）" maxLength={20} value={name} onChange={e=>setName(e.target.value)}/><details className="quick-guide home-options"><summary>抽選の設定 · 任意</summary><fieldset className="draft-mode"><legend>選出の公開設定</legend>
-{draftModes.map(({value,label,help})=><div className="home-draft-mode" data-special={value==='live'||undefined} key={value}>
-  {value==='live'&&<strong>特殊設定</strong>}
-  <label><input type="radio" name="draft-mode" checked={mode===value} onChange={()=>setMode(value)} aria-describedby={'draft-mode-'+value}/> {label}</label>
-  <small id={'draft-mode-'+value} className="draft-mode-help">{help}</small>
-</div>)}
-</fieldset><label className="random-option"><input type="checkbox" checked={includeRandom} onChange={e=>setIncludeRandom(e.target.checked)}/> 「？（RANDOM）」を抽選候補に含める</label></details><button className="primary" type="submit" disabled={busy||!token}>{pendingAction==='create'?<span className="loading-button-content"><LoadingMark/>部屋を作成中…</span>:'部屋を立てる'}</button><p>作成した部屋の招待URLを、友だちに送ってください。</p></form><div className="home-info"><span>Mii3タイプを含む全キャラ対象</span><span>部屋は24時間有効</span></div></section>:!room?<section className="panel"><h2>対戦部屋</h2>{connectionError&&connectionError!==reconnecting
+{!id?<section className="panel draft-home" aria-labelledby="home-title">
+  <div className="draft-home-intro">
+    <div>
+      <h1 id="home-title">特おま<span>DRAFT ROOM</span></h1>
+      <p>抽選された5体から3体を選んで、友だちとスマブラ対戦。</p>
+    </div>
+    <div className="draft-home-portraits" aria-hidden="true">
+      <FighterImage fighter={10} thumbnail/>
+      <FighterImage fighter={17} thumbnail/>
+      <FighterImage fighter={11} thumbnail/>
+    </div>
+  </div>
+
+  <div className="draft-home-actions">
+    <form className="draft-home-card draft-home-create" aria-labelledby="home-create-title" onSubmit={event=>{
+      event.preventDefault();
+      if(!busy&&token)void act('create',{mode,includeRandom});
+    }}>
+      <h2 id="home-create-title">新しく対戦する</h2>
+      <label htmlFor="name">プレイヤー名 <small>任意</small></label>
+      <input id="name" placeholder="名前を入力" maxLength={20} autoComplete="nickname" value={name} onChange={event=>setName(event.target.value)}/>
+      <button className="primary" type="submit" disabled={busy||!token}>
+        {pendingAction==='create'?<span className="loading-button-content"><LoadingMark/>部屋を作成中…</span>:'部屋を作る'}
+      </button>
+      <p>発行した招待リンクを友だちに送れます。</p>
+      <details className="quick-guide home-options">
+        <summary>抽選の設定</summary>
+        <fieldset className="draft-mode">
+          <legend>選出の公開設定</legend>
+          {draftModes.map(({value,label,help})=><div className="home-draft-mode" data-special={value==='live'||undefined} key={value}>
+            {value==='live'&&<strong>特殊設定</strong>}
+            <label><input type="radio" name="draft-mode" checked={mode===value} onChange={()=>setMode(value)} aria-describedby={'draft-mode-'+value}/> {label}</label>
+            <small id={'draft-mode-'+value} className="draft-mode-help">{help}</small>
+          </div>)}
+        </fieldset>
+        <label className="random-option"><input type="checkbox" checked={includeRandom} onChange={event=>setIncludeRandom(event.target.checked)}/> 「？（RANDOM）」も抽選候補に含める</label>
+      </details>
+    </form>
+    <form className="draft-home-card" aria-labelledby="home-join-title" onSubmit={event=>{
+      event.preventDefault();
+      const roomId=invitedRoomId(inviteLink,location.origin);
+      if(!roomId){
+        setInviteError('特おまの招待リンクを貼り付けてください。');
+        inviteInput.current?.focus();
+        return;
+      }
+      location.assign('/?room='+roomId);
+    }}>
+      <h2 id="home-join-title">友だちの部屋に入る</h2>
+      <label htmlFor="home-invite-link">招待リンク</label>
+      <input id="home-invite-link" ref={inviteInput} type="text" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false}
+        placeholder="ここにリンクを貼り付け" value={inviteLink} aria-invalid={inviteError?true:undefined}
+        aria-describedby={inviteError?'home-invite-error':undefined} onChange={event=>{
+          setInviteLink(event.target.value);
+          setInviteError('');
+        }}/>
+      <button className="secondary" type="submit">参加画面を開く</button>
+      <p>部屋を開いたあと、対戦席や観戦席を選べます。</p>
+      {inviteError&&<p id="home-invite-error" className="draft-home-error" role="alert">{inviteError}</p>}
+    </form>
+  </div>
+  <QuickGuide>
+    <ol>
+      <li>部屋を作り、招待リンクを友だちに送る。</li>
+      <li>2人が準備完了を押し、候補から出場する3体を順番に選ぶ。</li>
+      <li>スマブラで対戦し、各試合の勝者と残りストックを記録する。</li>
+    </ol>
+  </QuickGuide>
+</section>:!room?<section className="panel"><h2>対戦部屋</h2>{connectionError&&connectionError!==reconnecting
   ?<p role="alert">{connectionError}</p>:<LoadingStatus label={connectionError||'部屋を確認しています…'}/>}
   <a href="/">新しい部屋をつくる</a></section>:!room.joined?<section className="panel join"><h2>{room.full?'この部屋は満員です':'部屋に参加'}</h2><p>{room.spectating?'今は2人が対戦席にいます。自分も対戦したいなら「対戦待ち」、見るだけなら「観戦」を選んでください。':'対戦するなら「対戦席」、見るだけなら「観戦席」から入れます。入ってから席を変えることもできます。'}</p>{!room.full&&<><label htmlFor="join">あなたの名前（任意）</label><input id="join" placeholder="名前を入力（任意）" value={name} maxLength={20} onChange={e=>setName(e.target.value)}/><div className="seat-actions"><button className="primary" disabled={busy} onClick={()=>act('join',{seat:'play'})}>{room.spectating?'対戦待ちで入る':'対戦席に入る'}</button><button className="secondary" disabled={busy} onClick={()=>act('join',{seat:'watch'})}>観戦席に入る</button></div></>}<a href="/">新しい部屋をつくる</a></section>:<><section className="room-bar tokuoma-room-bar"><div className="tokuoma-room-meta"><span className="dot"/> <span>ROOM {id.slice(0,6).toUpperCase()}</span> <small>ROUND {room.round}</small></div><div className="seat-actions"><RoomActions actions={[
   ...(phase==='draft'?[{label:me&&!me.ready?'キャラを選ぶ':'選出状況を見る',hint:'先鋒・中堅・大将の選出画面へ移動',
@@ -306,13 +387,13 @@ return <main className={room?.joined?'room-page':undefined} data-room-view={room
   people={room.members.flatMap((person:{name:string;left:boolean},index:number)=>person.left||index===room.member?[]:[{id:index,name:person.name}])}/>
 {roomView==='lobby'&&<RoomCommunity id={id} profiles={roomProfiles.profiles} members={room.members}/>}
 {roomView==='lobby'&&room.reveal&&!room.finished&&me&&<RematchPanel key={room.round} room={room} act={act} busy={busy}/>}</div></>}
+{!id&&<RecentRooms/>}
 {!id&&<section className="panel practice-entry" aria-label="ファイター選び">
   <div><h2>ファイター選び</h2><p>速さ・間合い・見た目の好みから、次に使うファイターを探せます。</p></div>
   <a className="secondary fighter-flow-link" href="/fighter-flow">ファイター選びを開く</a>
 </section>}
 {!id&&<section className="panel practice-entry"><div><h2>チームで遊ぶ</h2><p>団体戦・2on2・勝ったキャラで埋めるチームビンゴ。</p></div>
 <a className="secondary team-entry-link" href="/teams">チームの部屋を作る</a></section>}
-{!id&&<RecentRooms/>}
 {!id&&<MiniGamesEntry openGame={openMiniGame} gomokuResumable={gomoku==='paused'}/>}
 {!id&&<PracticeDraftEntry onOpen={()=>setPracticeOpen(true)}/>}
 {!id&&<FighterNotesEntry onOpen={()=>setNoteFighter(null)}/>}
