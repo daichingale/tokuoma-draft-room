@@ -56,3 +56,9 @@
   margin: 0;
   accent-color: #daff73;
 }
+
+.fighter-pool-details summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.fighter-pool-details h4 { margin: 10px 0 0; font-size: .875rem; }
+.fighter-pool-search { display: grid; gap: 4px; }
+.fighter-pool-search input[type=search] { min-height: 44px; font-size: 1rem; }
+.fighter-pool-search label:last-child { min-height: 44px; display: flex; align-items: center; gap: 6px; }

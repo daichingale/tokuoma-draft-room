@@ -13,7 +13,7 @@ import {applauseMessages} from '../../gacha-catalog';
 import {entranceEvents,equippedReward,ownedQuote} from '../gacha/store';
 import {reactions,readQuotes} from '../../reactions';
 import {predictionView,type Vote} from './predictions';
-import { draw, playableFighterCount, readExcludedDlc } from '../../fighters';
+import { draw, playableFighterCount, dlcFighterIds, readExcludedDlc, readExcludedFighters } from '../../fighters';
 import {isAvatarShirt} from '../../avatar-shirts';
 import {avatarLook,readAvatarLook,type AvatarLook} from '../../avatar-style';
 import type {StatsGame} from '../../room-stats';
@@ -26,7 +26,7 @@ type Match = { jv3?:boolean; pair?: number[]; relay?:boolean; startingStocks?:nu
 
 type NextMatchConfirmation = { round: number; pair: number[]; confirmed: number[] };
 type NextSeat = 'watch' | 'queue';
-type Room = GameRoomDetails & { games?:RoomGames; teamGame?:TeamGame; entrances?:Awaited<ReturnType<typeof entranceEvents>>; wolf?: WolfGame; nextSeats?: Record<number,NextSeat>; quotes?:string[]; host?:number;announcement?:{text:string;visible:boolean};votes?:Vote[]; applause?:{member:number;at:number}; nextMatch?: NextMatchConfirmation; rotation?: Rotation; overlayKey?: string; drafts?: DraftSnapshot[]; includeRandom?: boolean; nextIncludeRandom?: boolean; excludedDlc?: number[]; nextExcludedDlc?: number[]; interruptedRound?: number; mode?: DraftMode; nextMode?: DraftMode; queue?: number[]; setup?: boolean; members?: Member[]; players: Player[]; round: number; mii: boolean; comments?: Comment[]; matches?: Match[] };
+type Room = GameRoomDetails & { games?:RoomGames; teamGame?:TeamGame; entrances?:Awaited<ReturnType<typeof entranceEvents>>; wolf?: WolfGame; nextSeats?: Record<number,NextSeat>; quotes?:string[]; host?:number;announcement?:{text:string;visible:boolean};votes?:Vote[]; applause?:{member:number;at:number}; nextMatch?: NextMatchConfirmation; rotation?: Rotation; overlayKey?: string; drafts?: DraftSnapshot[]; includeRandom?: boolean; nextIncludeRandom?: boolean; excludedDlc?: number[]; nextExcludedDlc?: number[]; excludedFighters?: number[]; nextExcludedFighters?: number[]; interruptedRound?: number; mode?: DraftMode; nextMode?: DraftMode; queue?: number[]; setup?: boolean; members?: Member[]; players: Player[]; round: number; mii: boolean; comments?: Comment[]; matches?: Match[] };
 const capacity = 16;
 const roomLifetime = 24 * 60 * 60 * 1000;
 const seatedPlayer = ({ token, name }: Member): Player => ({
@@ -37,12 +37,14 @@ const applyNextDraftSettings = (room: Room) => {
   delete room.nextMode;
   if (room.nextIncludeRandom !== undefined) room.includeRandom = room.nextIncludeRandom;
   delete room.nextIncludeRandom;
-  if (room.nextExcludedDlc !== undefined) room.excludedDlc = room.nextExcludedDlc;
+  const nextExcluded = room.nextExcludedFighters ?? room.nextExcludedDlc;
+  if (nextExcluded !== undefined) room.excludedFighters = nextExcluded;
+  delete room.nextExcludedFighters;
   delete room.nextExcludedDlc;
 };
 const start = (room: Room) => {
   applyNextDraftSettings(room);
-  room.players = room.players.map(p => ({ ...seatedPlayer(p), candidates: draw(room.includeRandom === true, room.excludedDlc) }));
+  room.players = room.players.map(p => ({ ...seatedPlayer(p), candidates: draw(room.includeRandom === true, room.excludedFighters ?? room.excludedDlc) }));
   room.setup = false;
   delete room.interruptedRound;
   delete room.nextMatch;
@@ -163,7 +165,10 @@ function view(room: Room, token: string) {
     announcement:member===host||room.announcement?.visible?room.announcement??null:null,
     round: room.round, reveal, finished: result?.finished ?? false, started, setup: !!room.setup,
     mode: room.mode ?? 'secret', nextMode: room.nextMode,
-    excludedDlc: room.excludedDlc ?? [], nextExcludedDlc: room.nextExcludedDlc,
+    excludedFighters: room.excludedFighters ?? room.excludedDlc ?? [],
+    nextExcludedFighters: room.nextExcludedFighters ?? room.nextExcludedDlc,
+    excludedDlc: (room.excludedFighters ?? room.excludedDlc ?? []).filter(id=>dlcFighterIds.includes(id)),
+    nextExcludedDlc: (room.nextExcludedFighters ?? room.nextExcludedDlc)?.filter(id=>dlcFighterIds.includes(id)),
     includeRandom: room.includeRandom === true, nextIncludeRandom: room.nextIncludeRandom, queue: room.queue ?? [], interruptedRound: room.setup ? room.interruptedRound : undefined, mii: true,
     members: members.map(p => ({ name: p.name, left: !!p.left, ...avatarLook(p) })),
     pair, applause:reveal&&!result?.finished?room.applause??null:null, nextMatch: next && { pair: next.pair, confirmed: next.confirmed,
@@ -276,10 +281,12 @@ export async function POST(req: Request) {
     const requestedAt=Date.now();
     const name = String(body.name || 'プレイヤー').trim().slice(0, 20) || 'プレイヤー';
     if (body.action === 'create') {
-      const excludedDlc = body.excludedDlc === undefined ? [] : readExcludedDlc(body.excludedDlc);
-      if (!excludedDlc) return json({ error: 'DLCファイターの抽選設定を確認してください。' }, 400);
+      const excludedFighters = body.excludedFighters !== undefined
+        ? readExcludedFighters(body.excludedFighters)
+        : body.excludedDlc === undefined ? [] : readExcludedDlc(body.excludedDlc);
+      if (!excludedFighters) return json({ error: '抽選に使えるファイターを5体以上残してください。' }, 400);
       const id = crypto.randomUUID().replaceAll('-', '').slice(0, 24);
-      const room: Room = { excludedDlc, includeRandom: body.includeRandom === true, setup: true, mode: isDraftMode(body.mode) ? body.mode : 'open', players: [{ token, name, candidates: [], picks: null, again: false }], round: 1, mii: true, comments: [], entrances:await entranceEvents([{token,name}]), matches: [] };
+      const room: Room = { excludedFighters, includeRandom: body.includeRandom === true, setup: true, mode: isDraftMode(body.mode) ? body.mode : 'open', players: [{ token, name, candidates: [], picks: null, again: false }], round: 1, mii: true, comments: [], entrances:await entranceEvents([{token,name}]), matches: [] };
       if(body.teams===true)room.teamGame=newTeamGame();
       await env.DB!.prepare('INSERT INTO rooms (id,data,version,expires) VALUES (?,?,0,?)').bind(id, JSON.stringify(room), Date.now() + roomLifetime).run();
       return json({ id, ...view(room, token) });
@@ -442,20 +449,25 @@ export async function POST(req: Request) {
             room.includeRandom = body.includeRandom;
             delete room.nextIncludeRandom;
           }
-        } else if (body.action === 'setDlcFighters') {
+        } else if (body.action === 'setExcludedFighters' || body.action === 'setDlcFighters') {
           if (member !== hostIndex(room)) return json({ error: '抽選設定を変更できるのは部屋主です。' }, 403);
-          const excludedDlc = readExcludedDlc(body.excludedDlc);
-          if (!excludedDlc) return json({ error: 'DLCファイターの抽選設定を確認してください。' }, 400);
+          const current = room.excludedFighters ?? room.excludedDlc ?? [];
+          const pending = room.nextExcludedFighters ?? room.nextExcludedDlc ?? current;
+          const dlc = body.action === 'setDlcFighters' ? readExcludedDlc(body.excludedDlc) : null;
+          const excluded = body.action === 'setDlcFighters'
+            ? (dlc && readExcludedFighters([...pending.filter(id=>!dlcFighterIds.includes(id)), ...dlc]))
+            : readExcludedFighters(body.excludedFighters);
+          if (!excluded) return json({ error: '抽選に使えるファイターを5体以上残してください。' }, 400);
+          delete room.nextExcludedDlc;
           if (isPlaying(room)) {
-            const current = room.excludedDlc ?? [];
-            if (excludedDlc.length === current.length && excludedDlc.every(id => current.includes(id))) {
-              delete room.nextExcludedDlc;
+            if (excluded.length === current.length && excluded.every(id => current.includes(id))) {
+              delete room.nextExcludedFighters;
             } else {
-              room.nextExcludedDlc = excludedDlc;
+              room.nextExcludedFighters = excluded;
             }
           } else {
-            room.excludedDlc = excludedDlc;
-            delete room.nextExcludedDlc;
+            room.excludedFighters = excluded;
+            delete room.nextExcludedFighters;
           }
         } else if (body.action === 'moveToSpectators') {
           if (member !== hostIndex(room)) return json({ error: '対戦者を移動できるのは部屋主です。' }, 403);

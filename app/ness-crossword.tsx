@@ -1,17 +1,33 @@
 'use client';
 
 import {useRef,useState} from 'react';
-import {crosswordHeight,crosswordInput,crosswordWidth,crosswordWords} from './ness-crossword-data';
+import {crosswordInput,crosswordPuzzles} from './ness-crossword-data';
 import './ness-crossword.css';
 
-const board=Array.from({length:crosswordWidth*crosswordHeight},(_,cell)=>crosswordWords.filter(word=>word.cells.includes(cell)));
-const solutions=new Map(crosswordWords.flatMap(word=>word.cells.map((cell,index)=>[cell,word.answer[index]] as const)));
-type Word=typeof crosswordWords[number];
+type Puzzle=typeof crosswordPuzzles[number];
+type Word=Puzzle['words'][number];
+type Filled=Record<number,string>;
 const wordId=(word:Word)=>word.number+word.direction;
 
 export default function NessCrossword(){
+  const [index,setIndex]=useState(0);
+  const [attempts,setAttempts]=useState<Record<number,Filled>>({});
+  return <>
+    <label className="ness-puzzle-choice">問題 
+      <select style={{minHeight:44,marginInlineStart:8}} value={index} onChange={event=>setIndex(Number(event.currentTarget.value))}>
+        {crosswordPuzzles.map((puzzle,i)=><option key={i} value={i}>第{i+1}問（{puzzle.words.length}語）</option>)}
+      </select>
+    </label>
+    <CrosswordBoard key={index} puzzle={crosswordPuzzles[index]} filled={attempts[index]??{}}
+      onFill={filled=>setAttempts(previous=>({...previous,[index]:filled}))}/>
+  </>;
+}
+
+function CrosswordBoard({puzzle,filled,onFill}:{puzzle:Puzzle;filled:Filled;onFill:(value:Filled)=>void}){
+  const {width,height,words:crosswordWords}=puzzle;
+  const board=Array.from({length:width*height},(_,cell)=>crosswordWords.filter(word=>word.cells.includes(cell)));
+  const solutions=new Map(crosswordWords.flatMap(word=>word.cells.map((cell,index)=>[cell,word.answer[index]] as const)));
   const [selected,setSelected]=useState(crosswordWords[0]);
-  const [filled,setFilled]=useState<Record<number,string>>({});
   const [value,setValue]=useState('');
   const [notice,setNotice]=useState('');
   const [check,setCheck]=useState(false);
@@ -33,20 +49,20 @@ export default function NessCrossword(){
       setNotice(selected.cells.length+'マス分の文字を入力してください。');
       return;
     }
-    setFilled(previous=>({...previous,...Object.fromEntries(selected.cells.map((cell,index)=>[cell,letters[index]]))}));
+    onFill({...filled,...Object.fromEntries(selected.cells.map((cell,index)=>[cell,letters[index]]))});
     setNotice('');
     setCheck(false);
   }
 
   return <section className="ness-crossword" aria-label="ネス窓語録クロスワード">
     <p>語録を思い出して、ひらがなかカタカナで入力します。小さいカナも1マスです。</p>
-    <div className="ness-crossword-grid" role="group" aria-label="クロスワード盤面">
+    <div className="ness-crossword-grid" style={{gridTemplateColumns:'repeat('+width+', minmax(0, 1fr))'}} role="group" aria-label="クロスワード盤面">
       {board.map((words,cell)=>{
         if(!words.length)return <span key={cell} aria-hidden="true"/>;
         const number=words.find(word=>word.start===cell)?.number;
         const active=selected.cells.includes(cell);
         return <button type="button" key={cell} data-active={active||undefined} aria-pressed={active}
-          aria-label={(Math.floor(cell/crosswordWidth)+1)+'行'+(cell%crosswordWidth+1)+'列、'+(filled[cell]??'空き')}
+          aria-label={(Math.floor(cell/width)+1)+'行'+(cell%width+1)+'列、'+(filled[cell]??'空き')}
           tabIndex={cell===selected.start?0:-1}
           data-error={check&&filled[cell]&&filled[cell]!==solutions.get(cell)||undefined}
           onClick={()=>choose(words.length>1&&words.includes(selected)?words.find(word=>word!==selected)!:words[0])}>

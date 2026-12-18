@@ -2,7 +2,7 @@
 
 import {useEffect,useRef} from 'react';
 import GameRoomCodeEditor from './game-room-code-editor';
-import DlcFighterPicker from './dlc-fighter-picker';
+import FighterPoolPicker from './dlc-fighter-picker';
 import {rotationLabels,type Rotation} from './room-rotation';
 import {draftModes,type DraftMode} from './draft-mode';
 
@@ -11,7 +11,8 @@ type Settings={
   rotation:Rotation;
   mode:DraftMode;nextMode?:DraftMode;
   includeRandom:boolean;nextIncludeRandom?:boolean;overlayKey?:string;
-  excludedDlc:number[];nextExcludedDlc?:number[];
+  excludedFighters?:number[];nextExcludedFighters?:number[];
+  excludedDlc?:number[];nextExcludedDlc?:number[];
 };
 
 export default function RoomSettings({room,busy,error,act,onClose}:{
@@ -60,8 +61,8 @@ export default function RoomSettings({room,busy,error,act,onClose}:{
       <small>{room.started?'次の抽選から反映':'次に配る候補に反映'}</small>
     </div>
     </>}
-    <DlcFighterPicker excluded={room.nextExcludedDlc??room.excludedDlc??[]} disabled={busy||!host}
-      started={room.started} onChange={excludedDlc=>void act('setDlcFighters',{excludedDlc})}/>
+    <FighterPoolPicker excluded={room.nextExcludedFighters??room.nextExcludedDlc??room.excludedFighters??room.excludedDlc??[]} disabled={busy||!host}
+      started={room.started} onChange={excludedFighters=>void act('setExcludedFighters',{excludedFighters})}/>
     {host&&<div className="room-draft-mode">
       {room.overlayKey?<label>配信用URL
         <input readOnly value={typeof location==='undefined'?'':location.origin+'/?overlay='+new URLSearchParams(location.search).get('room')+'#'+room.overlayKey} onFocus={e=>e.currentTarget.select()}/>

@@ -52,6 +52,8 @@ input { color: #f2f5f9; background: #1b273a; border: 1px solid #607491; border-r
   font-size: 1.5rem;
   line-height: 1;
 }
+.ness-puzzle-choice { display: flex; gap: 8px; align-items: center; margin-block: 8px 12px; }
+.ness-puzzle-choice select { min-height: 44px; padding-inline: 10px; color: #f2f5f9; background: #233149; border: 1px solid #607491; border-radius: 7px; font: inherit; }
   </style>
 </head>
 <body>
@@ -62,6 +64,7 @@ input { color: #f2f5f9; background: #1b273a; border: 1px solid #607491; border-r
     </header>
     <section class="ness-crossword" aria-label="クロスワード">
       <p>語録を思い出して、ひらがなかカタカナで入力します。小さいカナも1マスです。</p>
+      <label class="ness-puzzle-choice" id="puzzle-choice" hidden>問題 <select id="puzzle"></select></label>
       <p id="status" class="ness-crossword-result" role="status">問題を読み込んでいます…</p>
       <div id="grid" class="ness-crossword-grid" role="group" aria-label="クロスワード盤面"></div>
       <form id="answer-form" class="ness-crossword-form" hidden>
@@ -82,19 +85,31 @@ input { color: #f2f5f9; background: #1b273a; border: 1px solid #607491; border-r
   <script type="module">
     const byId = id => document.getElementById(id);
     const status = byId('status');
+    let composing = false;
+    byId('answer').addEventListener('compositionstart', () => { composing = true; });
+    byId('answer').addEventListener('compositionend', () => { composing = false; });
     byId('close').onclick = () => {
       setTimeout(() => location.assign('../'), 100);
       window.close();
     };
     try {
-      const response = await fetch('./puzzle.json');
-      if (!response.ok) throw new Error('Puzzle unavailable');
-      start(await response.json());
+      const responses = await Promise.all([fetch('./puzzle.json'), fetch('./puzzles.json')]);
+      if (responses.some(response => !response.ok)) throw new Error('Puzzle unavailable');
+      const [original, collection] = await Promise.all(responses.map(response => response.json()));
+      const puzzles = [original, ...collection];
+      const attempts = puzzles.map(() => new Map());
+      const select = byId('puzzle');
+      puzzles.forEach((puzzle, index) => {
+        select.add(new Option('第' + (index + 1) + '問（' + puzzle.entries.length + '語）', index));
+      });
+      select.onchange = () => start(puzzles[select.value], attempts[select.value]);
+      byId('puzzle-choice').hidden = false;
+      start(original, attempts[0]);
     } catch {
       status.textContent = '問題を読み込めませんでした。';
     }
 
-    function start({width, height, entries}) {
+    function start({width, height, entries}, filled) {
       const starts = [...new Set(entries.map(word => word.row * width + word.col))].sort((a, b) => a - b);
       const words = entries.map(word => {
         const first = word.row * width + word.col;
@@ -108,12 +123,20 @@ input { color: #f2f5f9; background: #1b273a; border: 1px solid #607491; border-r
       const check = byId('check');
       const checkPanel = byId('check-panel');
       const clues = byId('clues');
-      const filled = new Map();
+      const quotes = byId('quotes');
+      const quoteList = quotes.querySelector('ul');
+      grid.replaceChildren();
+      grid.style.gridTemplateColumns = 'repeat(' + width + ', minmax(0, 1fr))';
+      clues.replaceChildren();
+      quoteList.replaceChildren();
+      quotes.hidden = true;
+      quotes.open = false;
+      clues.hidden = false;
+      answer.value = '';
       const solution = new Map(words.flatMap(word => word.cells.map((cell, i) => [cell, word.answer[i]])));
       let selected = words[0];
       let checking = false;
       let completed = false;
-      let composing = false;
       const tiles = [];
       const clueButtons = new Map();
 
@@ -189,8 +212,6 @@ input { color: #f2f5f9; background: #1b273a; border: 1px solid #607491; border-r
       }
 
       const correctWords = () => words.filter(word => word.cells.every((cell, index) => filled.get(cell) === word.answer[index])).length;
-      answer.addEventListener('compositionstart', () => { composing = true; });
-      answer.addEventListener('compositionend', () => { composing = false; });
       form.onsubmit = event => {
         event.preventDefault();
         if (composing) return;
@@ -204,19 +225,7 @@ input { color: #f2f5f9; background: #1b273a; border: 1px solid #607491; border-r
         checking = false;
         completed = correctWords() === words.length;
         status.textContent = completed ? '全' + words.length + '問正解！' : '';
-        if (completed) {
-          form.hidden = true;
-          checkPanel.hidden = true;
-          clues.hidden = true;
-          const quotes = byId('quotes');
-          const list = quotes.querySelector('ul');
-          for (const word of words) {
-            const item = document.createElement('li');
-            item.textContent = word.quote;
-            list.append(item);
-          }
-          quotes.hidden = false;
-        }
+        if (completed) showCompletion();
         render();
       };
       check.onclick = () => {
@@ -224,9 +233,22 @@ input { color: #f2f5f9; background: #1b273a; border: 1px solid #607491; border-r
         status.textContent = words.length + '問中 ' + correctWords() + '問正解';
         render();
       };
-      status.textContent = '';
+      function showCompletion() {
+        form.hidden = true;
+        checkPanel.hidden = true;
+        clues.hidden = true;
+        for (const word of words) {
+          const item = document.createElement('li');
+          item.textContent = word.quote;
+          quoteList.append(item);
+        }
+        quotes.hidden = false;
+      }
+      completed = correctWords() === words.length;
+      status.textContent = completed ? '全' + words.length + '問正解！' : '';
       form.hidden = false;
       checkPanel.hidden = false;
+      if (completed) showCompletion();
       render();
     }
   </script>

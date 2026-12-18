@@ -1,7 +1,7 @@
 'use client';
 import {useState,useEffect,useRef} from 'react';
 import './draft-home.css';
-import DlcFighterPicker from './dlc-fighter-picker';
+import FighterPoolPicker from './dlc-fighter-picker';
 import {fighters} from './fighters';
 import RematchPanel from './rematch-panel';
 import StreamOverlay from './stream-overlay';
@@ -38,7 +38,7 @@ const reconnecting='再接続しています…';
 const pendingRoomLabels:Record<string,string>={
   join:'部屋に参加しています…',leave:'退室しています…',
   ready:'準備完了を送信しています…',pick:'選出を送信しています…',
-  setDlcFighters:'DLCの抽選設定を保存しています…',
+  setExcludedFighters:'抽選設定を保存しています…',
   match:'対戦結果を保存しています…',vote:'予想を送信しています…',
   nextMatch:'次の対戦を準備しています…',again:'次の対戦を準備しています…',
   seat:'席を移動しています…',nextSeat:'席を移動しています…',
@@ -62,7 +62,7 @@ function invitedRoomId(input: string, origin: string): string | null {
 
 export default function Home(){const [mode,setMode]=useState<DraftMode>('open'),[includeRandom,setIncludeRandom]=useState(false);const[id,setId]=useState(''),[token,setToken]=useState(''),[room,setRoom]=useState<any>(null),[name,setName]=useState(''),[draft,setDraft]=useState<{round:number;slots:DraftSlots}|null>(null),[pendingAction,setPendingAction]=useState<string|null>(null),[error,setError]=useState(''),[connectionError,setConnectionError]=useState(''),[leaving,setLeaving]=useState(false);
 const busy=pendingAction!==null;
-const [excludedDlc,setExcludedDlc]=useState<number[]>([]);
+const [excludedFighters,setExcludedFighters]=useState<number[]>([]);
 const [inviteOpen,setInviteOpen]=useState(false);
 const [inviteLink,setInviteLink]=useState('');
 const [inviteError,setInviteError]=useState('');
@@ -248,7 +248,7 @@ return <main className={room?.joined?'room-page':undefined} data-room-view={room
   <div className="draft-home-actions">
     <form className="draft-home-card draft-home-create" aria-labelledby="home-create-title" onSubmit={event=>{
       event.preventDefault();
-      if(!busy&&token)void act('create',{mode,includeRandom,excludedDlc});
+      if(!busy&&token)void act('create',{mode,includeRandom,excludedFighters});
     }}>
       <h2 id="home-create-title">新しく対戦する</h2>
       <label htmlFor="name">プレイヤー名 <small>任意</small></label>
@@ -267,7 +267,7 @@ return <main className={room?.joined?'room-page':undefined} data-room-view={room
             <small id={'draft-mode-'+value} className="draft-mode-help">{help}</small>
           </div>)}
         </fieldset>
-        <DlcFighterPicker excluded={excludedDlc} onChange={setExcludedDlc} disabled={busy}/>
+        <FighterPoolPicker excluded={excludedFighters} onChange={setExcludedFighters} disabled={busy}/>
         <label className="random-option"><input type="checkbox" checked={includeRandom} onChange={event=>setIncludeRandom(event.target.checked)}/> 「？（RANDOM）」も抽選候補に含める</label>
       </details>
     </form>
