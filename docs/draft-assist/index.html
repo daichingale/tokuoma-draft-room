@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>選出アシスト | 特おま DRAFT ROOM</title>
+  <link rel="stylesheet" href="../site-ui.css">
+</head>
+<body>
+  <main class="site-shell assist-shell">
+    <div class="topbar">
+      <a href="../" class="wordmark">特おま <span>DRAFT ROOM</span></a>
+      <a href="../" class="top-link">トップ</a>
+    </div>
+    <section class="assist-panel" aria-labelledby="assist-title">
+      <h1 id="assist-title">選出アシスト</h1>
+      <p>候補と使いやすさを入れると、先鋒・中堅・大将を提案します。</p>
+      <form id="assist-form">
+        <fieldset>
+          <legend>候補ファイター（3〜5体）</legend>
+          <div id="assist-candidates"></div>
+        </fieldset>
+        <div class="assist-controls">
+          <label for="emphasis">得意なキャラを
+            <select id="emphasis">
+              <option value="anchor">大将へ</option>
+              <option value="lead">先鋒へ</option>
+            </select>
+          </label>
+          <button class="button primary" type="submit">出場順を提案</button>
+        </div>
+      </form>
+      <p id="assist-status" role="status"></p>
+      <ol id="assist-result" class="assist-result" aria-label="提案された出場順" hidden></ol>
+    </section>
+  </main>
+  <template id="candidate-template">
+    <div class="assist-row">
+      <label><span></span><input type="text" maxlength="24" autocomplete="off"></label>
+      <label><span class="visually-hidden"></span>
+        <select>
+          <option value="0">普通</option>
+          <option value="1">得意</option>
+          <option value="-1">苦手</option>
+        </select>
+      </label>
+    </div>
+  </template>
+  <script type="module">
+    import {suggestDraft} from '../draft-assist.mjs';
+
+    const template = document.querySelector('#candidate-template');
+    const candidates = document.querySelector('#assist-candidates');
+    const status = document.querySelector('#assist-status');
+    const result = document.querySelector('#assist-result');
+    const draftForm = document.querySelector('#assist-form');
+    const fields = Array.from({length: 5}, (_, index) => {
+      const fragment = template.content.cloneNode(true);
+      const [name, label] = fragment.querySelectorAll('span');
+      name.textContent = '候補 ' + (index + 1);
+      label.textContent = name.textContent + 'の使いやすさ';
+      const field = {input: fragment.querySelector('input'), select: fragment.querySelector('select')};
+      candidates.append(fragment);
+      return field;
+    });
+
+    draftForm.addEventListener('input', () => {
+      result.hidden = true;
+      status.textContent = '';
+    });
+    draftForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const names = fields.map(field => field.input.value.trim());
+      const available = names.flatMap((name, index) => name ? [index] : []);
+      const distinct = new Set(available.map(index => names[index].normalize('NFKC').toLowerCase()));
+      if (available.length < 3 || distinct.size !== available.length) {
+        result.hidden = true;
+        status.textContent = available.length < 3 ? '候補を3体以上入力してください。' : '同じキャラが重複しています。';
+        return;
+      }
+
+      const confidence = Object.fromEntries(available.map(index => [index, Number(fields[index].select.value)]));
+      if (!available.some(index => confidence[index])) {
+        result.hidden = true;
+        status.textContent = '1体以上を「得意」または「苦手」に設定してください。';
+        return;
+      }
+
+      const lineup = suggestDraft(available, [null, null, null], confidence, document.querySelector('#emphasis').value);
+      result.replaceChildren(...lineup.map((index, order) => {
+        const item = document.createElement('li');
+        const position = document.createElement('span');
+        const name = document.createElement('strong');
+        position.textContent = ['先鋒', '中堅', '大将'][order];
+        name.textContent = names[index];
+        item.append(position,name);
+        return item;
+      }));
+      status.textContent = '出場順の提案';
+      result.hidden = false;
+    });
+  </script>
+</body>
+</html>

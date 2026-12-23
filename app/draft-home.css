@@ -168,3 +168,80 @@
   .draft-home button { transition: none; }
   .draft-home button:hover:not(:disabled) { transform: none; }
 }
+
+.entry-layout > .draft-home {
+  border-color: #394c60;
+  background:
+    linear-gradient(122deg, transparent 42%, #41697724 73%, #cefe7422 100%),
+    linear-gradient(155deg, #242c41, #141b29 62%);
+  box-shadow: 0 22px 55px #050a1252;
+}
+
+.draft-home-intro h1 { font-weight: 850; }
+.draft-home-intro h1 span { letter-spacing: .19em; }
+.draft-home-portraits .fighter-image {
+  background: linear-gradient(160deg, #385470, #1c243b 70%);
+}
+.draft-home-portraits .fighter-image:nth-child(2) {
+  background: linear-gradient(155deg, #4f6937, #252e22);
+}
+
+.draft-home-card {
+  border-color: #394c68;
+  background: #101827d9;
+}
+.draft-home-create { border-color: #697d42; }
+.draft-home-card .home-options { margin-block-start: 2px; }
+
+.draft-home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 8px;
+}
+.draft-home-shortcuts > :is(a,button) {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid #394c68;
+  border-radius: 10px;
+  background: #182334;
+  color: #eff5ff;
+}
+.draft-home-shortcuts span { color: #c1cddd; font-size: .8rem; }
+.draft-home-shortcuts > :is(a,button):hover { border-color: #9bbc62; background: #25344a; transform: none; }
+
+.room-page .room-workspace-nav { border-color: #3a4c64; }
+.room-page .room-workspace-nav button { min-height: 44px; }
+.room-page .room-workspace-nav [aria-pressed="true"] { background: #dafe77; color: #17230f; }
+
+.draft-assist {
+  margin-top: 10px;
+  padding: 0 10px;
+  border: 1px solid #3a4e68;
+  border-radius: 9px;
+  background: #182233;
+}
+.draft-assist summary { min-height: 44px; align-content: center; cursor: pointer; color: #e8f5b9; font-weight: 700; }
+.draft-assist p { margin: 0 0 8px; color: #c4d1e2; font-size: .85rem; }
+.draft-assist fieldset { border: 0; min-width: 0; margin: 0; padding: 0 0 10px; }
+.draft-assist-label { margin-bottom: 4px; color: #dee8f5; font-size: .85rem; }
+.draft-assist-ratings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 7rem),1fr));
+  gap: 7px;
+}
+.draft-assist label { display: grid; gap: 4px; color: #d8e3f1; font-size: .84rem; overflow-wrap: anywhere; }
+.draft-assist select {
+  min-height: 44px;
+  padding: 4px 7px;
+  border: 1px solid #536784;
+  border-radius: 6px;
+  color: #eef5fe;
+  background: #24324a;
+  font-size: 1rem;
+}
+.draft-assist-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 10px; }
+.draft-assist-actions button { min-height: 44px; font-size: .85rem; }

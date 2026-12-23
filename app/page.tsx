@@ -339,13 +339,6 @@ return <main className={room?.joined?'room-page':undefined} data-room-view={room
   quotes={room.quotes} open={commentsOpen} onOpen={()=>setCommentsOpen(true)} onClose={closeComments}
   preview={roomView!=='records'&&(phase==='lobby'||room.finished||!me||(phase==='draft'&&me.ready))}
   showFlying={showFlying} onShowFlying={changeFlying}/>
-{room.wolf&&<section className="panel practice-entry" aria-label="オンライン人狼の村">
-  <div><h2>オンライン人狼</h2><p>{room.wolf.phase==='lobby'?'村が参加者を募集中です。':room.wolf.phase==='result'?'村の結果を確認できます。':'村で人狼が進行中です。'}</p></div>
-  <button className="secondary" onClick={()=>openMiniGame('wolf')}>村を開く</button>
-</section>}
-{roomView!=='records'&&<RoomGameLinks room={id}/>}
-{canPlayMiniGames&&roomView!=='records'&&<MiniGamesEntry online openGame={openMiniGame} gomokuResumable={gomoku==='paused'}/>}
-{roomView==='play'&&!room.finished&&room.pair.length<2&&<PracticeDraftEntry waiting onOpen={()=>setPracticeOpen(true)}/>}
 {room.prediction&&roomView!=='lobby'&&<PredictionPanel data={room.prediction} pair={room.pair} members={room.members} member={room.member}
   fightersInBattle={battle?.fighters} busy={busy} vote={(pick,number)=>void act('vote',{pick,battle:number})}/>}
 <div className="room-flow" data-phase={room.reveal?'battle':room.started?'draft':'lobby'}>
@@ -388,19 +381,25 @@ return <main className={room?.joined?'room-page':undefined} data-room-view={room
   <DraftBoard key={room.round} me={me} opponent={opponent} mode={room.mode}
     slots={slots} setSlots={changePicks} busy={busy} confirm={confirmPicks}/>
 </>}</div><div className="room-flow-results" id="tokuoma-results">{roomView==='play'&&battle&&<ActiveRing profiles={roomProfiles.links} battle={battle} room={room} act={act} busy={busy} openNote={setNoteFighter}/>}{roomView!=='lobby'&&<MatchLog profiles={roomProfiles.links} roomId={id} room={room} act={act} busy={busy} view={roomView}
-  onEdit={()=>changeView('play')}/>}</div></div><RoomAdmin host={room.host===room.member} announcement={room.announcement} quotes={room.quotes} busy={busy} send={act} showControls={roomView==='lobby'}
+  onEdit={()=>changeView('play')}/>}</div></div>
+{room.wolf&&<section className="panel practice-entry" aria-label="オンライン人狼の村">
+  <div><h2>オンライン人狼</h2><p>{room.wolf.phase==='lobby'?'村が参加者を募集中です。':room.wolf.phase==='result'?'村の結果を確認できます。':'村で人狼が進行中です。'}</p></div>
+  <button className="secondary" onClick={()=>openMiniGame('wolf')}>村を開く</button>
+</section>}
+{roomView!=='records'&&<RoomGameLinks room={id}/>}
+{canPlayMiniGames&&roomView!=='records'&&<MiniGamesEntry online openGame={openMiniGame} gomokuResumable={gomoku==='paused'}/>}
+{roomView==='play'&&!room.finished&&room.pair.length<2&&<PracticeDraftEntry waiting onOpen={()=>setPracticeOpen(true)}/>}
+<RoomAdmin host={room.host===room.member} announcement={room.announcement} quotes={room.quotes} busy={busy} send={act} showControls={roomView==='lobby'}
   people={room.members.flatMap((person:{name:string;left:boolean},index:number)=>person.left||index===room.member?[]:[{id:index,name:person.name}])}/>
 {roomView==='lobby'&&<RoomCommunity id={id} profiles={roomProfiles.profiles} members={room.members}/>}
 {roomView==='lobby'&&room.reveal&&!room.finished&&me&&<RematchPanel key={room.round} room={room} act={act} busy={busy}/>}</div></>}
 {!id&&<RecentRooms/>}
-{!id&&<section className="panel practice-entry" aria-label="ファイター選び">
-  <div><h2>ファイター選び</h2><p>速さ・間合い・見た目の好みから、次に使うファイターを探せます。</p></div>
-  <a className="secondary fighter-flow-link" href="/fighter-flow">ファイター選びを開く</a>
-</section>}
-{!id&&<section className="panel practice-entry"><div><h2>チームで遊ぶ</h2><p>団体戦・2on2・勝ったキャラで埋めるチームビンゴ。</p></div>
-<a className="secondary team-entry-link" href="/teams">チームの部屋を作る</a></section>}
+{!id&&<nav className="draft-home-shortcuts" aria-label="ほかの遊び方">
+  <button type="button" onClick={()=>setPracticeOpen(true)}><strong>ひとり特おま</strong><span>日替わり・フリー練習</span></button>
+  <a href="/teams"><strong>チーム対戦</strong><span>団体戦・2on2・ビンゴ</span></a>
+  <a href="/fighter-flow"><strong>ファイター選び</strong><span>プレイスタイルから探す</span></a>
+</nav>}
 {!id&&<MiniGamesEntry openGame={openMiniGame} gomokuResumable={gomoku==='paused'}/>}
-{!id&&<PracticeDraftEntry onOpen={()=>setPracticeOpen(true)}/>}
 {!id&&<FighterNotesEntry onOpen={()=>setNoteFighter(null)}/>}
 {!id&&token&&<PersonalStats token={token}/>}
 <footer><span>特おま</span><span>部屋は24時間有効 · 非公式ファンツール</span><a href="https://smatch-jp.com/" target="_blank" rel="noreferrer">参考：スマッチ ↗</a></footer></div></main>;}

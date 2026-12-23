@@ -1,7 +1,8 @@
 'use client';
 
 import {useState} from 'react';
-import {fighters} from './fighters';
+import {fighters,playableFighterCount} from './fighters';
+import {suggestDraft} from '../docs/draft-assist.mjs';
 import {FighterImage} from './fighter-image';
 import {positions,type DraftMode,type DraftSlots} from './draft-mode';
 
@@ -14,6 +15,9 @@ export default function DraftBoard({me,opponent,mode,slots,busy,setSlots,confirm
   const [slot,setSlot]=useState<number|null>(null);
   const [hint,setHint]=useState('');
   const [history,setHistory]=useState<DraftSlots[]>([]);
+  const [confidence,setConfidence]=useState<Record<number,number>>({});
+  const [emphasis,setEmphasis]=useState<'lead'|'anchor'>('anchor');
+  const eligible=me.candidates.filter(id=>id!==playableFighterCount);
   const order=me.picks??slots;
   const count=order.filter(fighter=>fighter!==null).length;
   const locked=busy||me.ready;
@@ -62,7 +66,7 @@ export default function DraftBoard({me,opponent,mode,slots,busy,setSlots,confirm
     undo();
   }}>
     <div className="draft-studio-heading">
-      <div><span className="draft-eyebrow">チーム編成</span><h2 id="draft-studio-title">{me.ready?'選出確定':'出場する3体を選ぶ'}</h2></div>
+      <div><h2 id="draft-studio-title">{me.ready?'選出確定':'出場する3体を選ぶ'}</h2></div>
       <strong aria-label={count+'体選出済み'}>{count}<small> / 3</small></strong>
     </div>
     {opponentReady&&<p className="draft-opponent-ready" role="status">✓ {opponent.name}さんは確定済みです</p>}
@@ -96,6 +100,38 @@ export default function DraftBoard({me,opponent,mode,slots,busy,setSlots,confirm
         </button>;
       })}
     </div>
+    {!me.ready&&<details className="draft-assist">
+      <summary>選出アシスト</summary>
+      <p>使いやすさを選ぶと、空き枠に入れる候補と出場順を提案します。</p>
+      <fieldset disabled={locked||count===3}>
+        <legend className="draft-assist-label">候補の使いやすさ</legend>
+        <div className="draft-assist-ratings">
+          {eligible.map(id=><label key={id}>{fighters[id]}
+            <select value={confidence[id]??0} onChange={event=>{
+              const rating=Number(event.currentTarget.value);
+              setConfidence(previous=>({...previous,[id]:rating}));
+            }}>
+              <option value={0}>普通</option>
+              <option value={1}>得意</option>
+              <option value={-1}>苦手</option>
+            </select>
+          </label>)}
+        </div>
+        <div className="draft-assist-actions">
+          <label>得意なキャラを
+            <select value={emphasis} onChange={event=>setEmphasis(event.currentTarget.value==='lead'?'lead':'anchor')}>
+              <option value="anchor">大将へ</option>
+              <option value="lead">先鋒へ</option>
+            </select>
+          </label>
+          <button type="button" className="secondary" disabled={!eligible.some(id=>confidence[id])} onClick={()=>{
+            edit(suggestDraft(eligible,slots,confidence,emphasis));
+            setSlot(null);
+            setHint('空き枠に提案を入れました。出場順を確認してください。');
+          }}>空き枠に案を入れる</button>
+        </div>
+      </fieldset>
+    </details>}
     {!me.ready&&<div className="draft-edit-actions">
       <button type="button" className="secondary" aria-keyshortcuts="Control+Z Meta+Z"
         disabled={locked||!history.length} onClick={undo}>↶ 変更を戻す</button>
