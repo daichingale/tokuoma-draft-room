@@ -94,18 +94,25 @@ export default function GomokuDialog({open,onClose,returnLabel}:{
         <option value="relaxed">ゆるめ</option><option value="standard">ふつう</option>
       </select></label>}
     </div>
-    <div className="gomoku-turn"><strong role="status">{status}</strong><small>{moves.length}手</small></div>
+    <div className="gomoku-turn"><strong role="status">{status}</strong></div>
+    <p className="gomoku-last-move" role="status" aria-atomic="true">
+      {last
+        ? <><strong>直前の一手</strong><span>{Math.floor(last.position/boardSize)+1}行{last.position%boardSize+1}列、{color(last.stone)} · {moves.length}手目</span></>
+        : <span>0手</span>}
+    </p>
     <div className="gomoku-board" role="group" aria-label="15路の五目並べ盤">
       {board.map((stone,index)=>{
         const row=Math.floor(index/boardSize),col=index%boardSize;
+        const isLastMove=last?.position===index;
         return <button key={index} type="button" ref={node=>{cells.current[index]=node;}} tabIndex={index===cursor?0:-1}
-          aria-label={`${row+1}行${col+1}列、${stone?color(stone as Stone):'空き'}`}
+          aria-label={`${row+1}行${col+1}列、${stone?color(stone as Stone):'空き'}${isLastMove?'、直前の一手':''}`}
+          data-last-move={isLastMove||undefined}
           aria-disabled={ended||thinking||stone!==0} data-star={starPoints.has(index)||undefined}
           data-edge-y={row===0?'start':row===boardSize-1?'end':undefined}
           data-edge-x={col===0?'start':col===boardSize-1?'end':undefined}
           data-winning={winning.includes(index)||undefined}
           onFocus={()=>setCursor(index)} onKeyDown={event=>moveCursor(event,index)} onClick={()=>place(index)}>
-          {!!stone&&<span className="gomoku-stone" data-color={stone===1?'black':'white'} data-last={last?.position===index||undefined}/>}
+          {!!stone&&<span className="gomoku-stone" data-color={stone===1?'black':'white'} data-last={isLastMove||undefined}/>}
         </button>;
       })}
     </div>

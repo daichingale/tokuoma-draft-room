@@ -87,10 +87,10 @@
 .gomoku-watch-label { white-space: nowrap; color: #e2ecfb; font-size: .875rem; }
 .room-game-seats span[data-active] { outline: 1px solid #daff73; outline-offset: -1px; }
 .room-game-seats small { margin-inline-start: .5rem; color: #daff73; }
-.room-game-window .gomoku-last-move,.room-game-window .gomoku-undo-result { margin: 8px 0; color: #e1edfc; font-size: .875rem; }
+.room-game-window .gomoku-undo-result { margin: 8px 0; color: #e1edfc; font-size: .875rem; }
 .room-game-window .gomoku-board[data-your-turn] { outline: 2px solid #daff73; outline-offset: 2px; }
 
-.room-game-window .gomoku-stone[data-last]::after {
+.reversi-board .gomoku-stone[data-last]::after {
   box-sizing: border-box;
   width: 54%;
   border: max(2px, .09em) solid #ffb356;
@@ -115,7 +115,7 @@
 }
 
 @media (forced-colors: active) {
-  .room-game-window .gomoku-stone[data-last]::after { border-color: Highlight; }
+  .reversi-board .gomoku-stone[data-last]::after { border-color: Highlight; }
 }
 
 .room-game-window:is([data-game=mines],[data-game=sudoku]) { max-width: 980px; }

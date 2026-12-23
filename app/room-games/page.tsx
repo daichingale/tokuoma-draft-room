@@ -64,8 +64,10 @@ function Gomoku({game,member,names,busy,send}:{
         {color} <strong>{names[game.seats[index]]??'空席'}</strong>{playing&&!undo&&game.turn===index+1&&<small>手番</small>}
       </span>)}
     </div>}
-    {game&&<p className="gomoku-last-move">
-      {lastMove===undefined?'手数 '+occupied:occupied+'手目 · '+squareLabel(lastMove,boardSize,game.board[lastMove]===1?'黒':'白')}
+    {game&&<p className="gomoku-last-move" role="status" aria-atomic="true">
+      {lastMove===undefined
+        ? <span>{occupied}手</span>
+        : <><strong>直前の一手</strong><span>{squareLabel(lastMove,boardSize,game.board[lastMove]===1?'黒':'白')} · {occupied}手目</span></>}
     </p>}
     {undo&&seated&&<div className="room-game-actions">
       {member===undo.requestedBy
@@ -84,15 +86,17 @@ function Gomoku({game,member,names,busy,send}:{
       {game.board.map((stone,index)=>{
         const row=Math.floor(index/boardSize),col=index%boardSize;
         const disabled=busy||!mine||!!stone;
+        const isLastMove=lastMove===index;
         return <button key={index} type="button" tabIndex={index===cursor?0:-1}
-          aria-label={squareLabel(index,boardSize,stone===1?'黒':stone===2?'白':'空き')+(lastMove===index?'、直前の一手':'')} aria-disabled={disabled}
+          aria-label={squareLabel(index,boardSize,stone===1?'黒':stone===2?'白':'空き')+(isLastMove?'、直前の一手':'')} aria-disabled={disabled}
+          data-last-move={isLastMove||undefined}
           data-edge-x={col===0?'start':col===boardSize-1?'end':undefined}
           data-edge-y={row===0?'start':row===boardSize-1?'end':undefined}
           data-star={[48,56,112,168,176].includes(index)||undefined}
           data-winning={game.line?.includes(index)||undefined}
           onFocus={()=>setCursor(index)} onKeyDown={event=>moveFocus(event,index,boardSize)}
           onClick={()=>{if(!disabled)void send('stone',{cell:index,turn:occupied,positionVersion:game.positionVersion??0});}}>
-          {!!stone&&<span className="gomoku-stone" data-color={stone===1?'black':'white'} data-last={lastMove===index||undefined}/>}
+          {!!stone&&<span className="gomoku-stone" data-color={stone===1?'black':'white'} data-last={isLastMove||undefined}/>}
         </button>;
       })}
     </div>}
